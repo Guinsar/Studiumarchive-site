@@ -1,0 +1,210 @@
+import { useState } from 'react';
+import { User, Search, Book, LogOut, LayoutDashboard, Shield, Library, FolderOpen } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
+import { useUserRole } from '@/hooks/useUserRole';
+import { Link, useNavigate } from 'react-router-dom';
+import { DOMAINS } from '@/lib/domains';
+import { NotificationBell } from './NotificationBell';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
+export const Header = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, signOut } = useAuth();
+  const { isAdmin, isModerator } = useUserRole();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/auth');
+  };
+
+  return (
+    <header className="bg-white/90 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-50">
+      <div className="container mx-auto px-4 py-4">
+        <div className="flex items-center justify-between">
+          <Link to="/" className="flex items-center space-x-3">
+            <div className="p-2 bg-gradient-to-r from-academic-blue to-indigo-600 rounded-lg">
+              <Book className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-academic-navy">StudiumArchive</h1>
+              <p className="text-xs text-academic-slate">Hub Académique Étudiant</p>
+            </div>
+          </Link>
+
+          <div className="hidden md:flex items-center space-x-6">
+            <nav className="flex items-center space-x-6">
+              <Link to="/" className="text-academic-slate hover:text-academic-blue transition-colors">
+                Accueil
+              </Link>
+              <Link to="/?tab=library" className="text-academic-slate hover:text-academic-blue transition-colors">
+                Bibliothèque
+              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger className="text-academic-slate hover:text-academic-blue transition-colors">
+                  Domaines
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="bg-white z-[100]">
+                  {DOMAINS.map((d) => (
+                    <DropdownMenuItem
+                      key={d.slug}
+                      className="cursor-pointer"
+                      onClick={() => navigate(`/domaine/${d.slug}`)}
+                    >
+                      {d.name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Link to="/a-propos" className="text-academic-slate hover:text-academic-blue transition-colors">
+                À propos
+              </Link>
+            </nav>
+            
+            <div className="flex items-center space-x-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-academic-slate"
+                onClick={() => navigate('/?tab=search')}
+              >
+                <Search className="h-4 w-4 mr-2" />
+                Rechercher
+              </Button>
+              
+              <ThemeToggle />
+
+              {user && <NotificationBell />}
+              
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="text-academic-slate">
+                      <User className="h-4 w-4 mr-2" />
+                      <span className="hidden lg:inline">{user.email}</span>
+                      <span className="lg:hidden">Profil</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56 bg-white z-[100]">
+                    <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      <span>Tableau de bord</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/profile')} className="cursor-pointer">
+                      <User className="mr-2 h-4 w-4" />
+                      <span>Mon profil</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/collections')} className="cursor-pointer">
+                      <FolderOpen className="mr-2 h-4 w-4" />
+                      <span>Mes collections</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/bibliographie')} className="cursor-pointer">
+                      <Library className="mr-2 h-4 w-4" />
+                      <span>Exporter une bibliographie</span>
+                    </DropdownMenuItem>
+                    {(isAdmin || isModerator) && (
+                      <DropdownMenuItem onClick={() => navigate('/admin')} className="cursor-pointer">
+                        <Shield className="mr-2 h-4 w-4" />
+                        <span>{isAdmin ? 'Administration' : 'Espace intervenant'}</span>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Se déconnecter</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button 
+                  onClick={() => navigate('/auth')}
+                  size="sm"
+                  className="bg-academic-blue hover:bg-blue-700"
+                >
+                  <User className="h-4 w-4 mr-2" />
+                  Connexion
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <button
+            className="md:hidden p-2 text-academic-slate"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            <div className="w-5 h-5 flex flex-col justify-center space-y-1">
+              <div className="w-full h-0.5 bg-current"></div>
+              <div className="w-full h-0.5 bg-current"></div>
+              <div className="w-full h-0.5 bg-current"></div>
+            </div>
+          </button>
+        </div>
+
+        {isMenuOpen && (
+          <div className="md:hidden mt-4 p-4 bg-white rounded-lg shadow-lg border animate-slide-in">
+            <nav className="flex flex-col space-y-3">
+              <Link to="/" onClick={() => setIsMenuOpen(false)} className="text-academic-slate hover:text-academic-blue transition-colors">
+                Accueil
+              </Link>
+              <Link to="/?tab=library" onClick={() => setIsMenuOpen(false)} className="text-academic-slate hover:text-academic-blue transition-colors">
+                Bibliothèque
+              </Link>
+              <Link to="/a-propos" onClick={() => setIsMenuOpen(false)} className="text-academic-slate hover:text-academic-blue transition-colors">
+                À propos
+              </Link>
+              <hr className="my-2" />
+              <Link to="/?tab=search" onClick={() => setIsMenuOpen(false)} className="text-academic-slate hover:text-academic-blue transition-colors">
+                Rechercher
+              </Link>
+              <div className="flex flex-wrap gap-2">
+                {DOMAINS.map((d) => (
+                  <Link
+                    key={d.slug}
+                    to={`/domaine/${d.slug}`}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="px-2 py-1 text-sm rounded-full bg-academic-blue/10 text-academic-blue"
+                  >
+                    {d.name}
+                  </Link>
+                ))}
+              </div>
+              {user ? (
+                <>
+                  <button 
+                    onClick={() => navigate('/profile')}
+                    className="text-left text-academic-slate hover:text-academic-blue transition-colors"
+                  >
+                    Mon profil
+                  </button>
+                  <button 
+                    onClick={handleSignOut}
+                    className="text-left text-academic-slate hover:text-academic-blue transition-colors"
+                  >
+                    Se déconnecter
+                  </button>
+                </>
+              ) : (
+                <button 
+                  onClick={() => navigate('/auth')}
+                  className="text-left text-academic-blue hover:text-blue-700 font-medium transition-colors"
+                >
+                  Connexion
+                </button>
+              )}
+            </nav>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+};

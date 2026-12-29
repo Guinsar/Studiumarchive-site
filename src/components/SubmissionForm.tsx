@@ -1,0 +1,345 @@
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Upload, FileText } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import type { Database } from '@/integrations/supabase/types';
+
+type DomainType = Database['public']['Enums']['domain_type'];
+type LevelType = Database['public']['Enums']['level_type'];
+
+export const SubmissionForm = () => {
+  const [formData, setFormData] = useState({
+    title: '',
+    institution: '',
+    year: '',
+    domain: '' as DomainType | '',
+    level: '' as LevelType | '',
+    description: '',
+    keywords: '',
+    file: null as File | null
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!user) {
+      toast({
+        title: "Authentification requise",
+        description: "Vous devez être connecté pour soumettre un document.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!formData.domain || !formData.level) {
+      toast({
+        title: "Informations manquantes",
+        description: "Sélectionnez un domaine et un niveau d'études.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!formData.file) {
+      toast({
+        title: "Fichier requis",
+        description: "Veuillez sélectionner un fichier à uploader.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Upload file to Supabase Storage
+      const fileExt = formData.file.name.split('.').pop();
+      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('documents')
+        .upload(fileName, formData.file, {
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const keywordsArray = formData.keywords
+        .split(',')
+        .map(k => k.trim())
+        .filter(k => k.length > 0);
+
+      // Insert document record
+      const { error } = await supabase
+        .from('documents')
+        .insert({
+          title: formData.title,
+          institution: formData.institution || null,
+          year: formData.year ? parseInt(formData.year) : null,
+          domain: formData.domain as DomainType,
+          level: formData.level as LevelType,
+          description: formData.description || null,
+          keywords: keywordsArray,
+          user_id: user.id,
+          file_url: fileName,
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Travail soumis avec succès !",
+        description: "Votre document a été ajouté à la bibliothèque académique.",
+      });
+
+      // Reset form
+      setFormData({
+        title: '',
+        institution: '',
+        year: '',
+        domain: '',
+        level: '',
+        description: '',
+        keywords: '',
+        file: null
+      });
+    } catch (error) {
+      console.error('Error submitting document:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de soumettre le document. Veuillez réessayer.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (file.type !== 'application/pdf') {
+        toast({
+          title: "Format invalide",
+          description: "Seuls les fichiers PDF sont acceptés.",
+          variant: "destructive",
+        });
+        e.target.value = '';
+        return;
+      }
+
+      // Validate file size (max 20MB)
+      const maxSize = 20 * 1024 * 1024; // 20MB in bytes
+      if (file.size > maxSize) {
+        toast({
+          title: "Fichier trop volumineux",
+          description: "La taille maximale autorisée est de 20 MB.",
+          variant: "destructive",
+        });
+        e.target.value = '';
+        return;
+      }
+
+      setFormData({ ...formData, file });
+      e.target.value = '';
+    }
+  };
+
+  const domains: DomainType[] = [
+    'Sciences Humaines',
+    'Sciences Exactes',
+    'Médecine',
+    'Droit',
+    'Économie',
+    'Informatique',
+    'Ingénierie',
+    'Arts et Lettres',
+    'Sciences Sociales'
+  ];
+
+  const levels: LevelType[] = [
+    'Licence 1',
+    'Licence 2',
+    'Licence 3',
+    'Master',
+    'Doctorat'
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto animate-fade-in">
+      <Card className="shadow-xl border-0 bg-white/80 backdrop-blur-sm">
+        <CardHeader className="text-center pb-8">
+          <CardTitle className="text-3xl font-bold text-academic-navy flex items-center justify-center gap-3">
+            <FileText className="h-8 w-8 text-academic-gold" />
+            Soumettre un travail académique
+          </CardTitle>
+        </CardHeader>
+        
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <Label htmlFor="title" className="text-academic-navy font-medium">
+                  Titre du travail *
+                </Label>
+                <Input
+                  id="title"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  placeholder="Titre complet de votre travail"
+                  required
+                  className="border-slate-300 focus:border-academic-blue"
+                />
+              </div>
+
+
+              <div className="space-y-2">
+                <Label htmlFor="institution" className="text-academic-navy font-medium">
+                  Établissement *
+                </Label>
+                <Input
+                  id="institution"
+                  value={formData.institution}
+                  onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
+                  placeholder="Université ou école"
+                  required
+                  className="border-slate-300 focus:border-academic-blue"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="year" className="text-academic-navy font-medium">
+                  Année de publication *
+                </Label>
+                <Input
+                  id="year"
+                  type="number"
+                  value={formData.year}
+                  onChange={(e) => setFormData({ ...formData, year: e.target.value })}
+                  placeholder="2024"
+                  min="1990"
+                  max="2030"
+                  required
+                  className="border-slate-300 focus:border-academic-blue"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="domain" className="text-academic-navy font-medium">
+                  Domaine d'étude *
+                </Label>
+                <Select value={formData.domain} onValueChange={(value) => setFormData({ ...formData, domain: value as DomainType })}>
+                  <SelectTrigger className="border-slate-300 focus:border-academic-blue">
+                    <SelectValue placeholder="Sélectionnez votre domaine" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    {domains.map((domain) => (
+                      <SelectItem key={domain} value={domain}>
+                        {domain}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="level" className="text-academic-navy font-medium">
+                  Niveau d'études *
+                </Label>
+                <Select value={formData.level} onValueChange={(value) => setFormData({ ...formData, level: value as LevelType })}>
+                  <SelectTrigger className="border-slate-300 focus:border-academic-blue">
+                    <SelectValue placeholder="Sélectionnez votre niveau" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    {levels.map((level) => (
+                      <SelectItem key={level} value={level}>
+                        {level}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="description" className="text-academic-navy font-medium">
+                  Description / Résumé
+                </Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Résumé ou description du contenu du travail"
+                  rows={4}
+                  className="border-slate-300 focus:border-academic-blue"
+                />
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="keywords" className="text-academic-navy font-medium">
+                  Mots-clés
+                </Label>
+                <Input
+                  id="keywords"
+                  value={formData.keywords}
+                  onChange={(e) => setFormData({ ...formData, keywords: e.target.value })}
+                  placeholder="Mots-clés séparés par des virgules"
+                  className="border-slate-300 focus:border-academic-blue"
+                />
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="file" className="text-academic-navy font-medium">
+                  Fichier du travail *
+                </Label>
+                <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:border-academic-blue transition-colors">
+                  <Upload className="h-12 w-12 text-academic-slate mx-auto mb-4" />
+                  <input
+                    id="file"
+                    type="file"
+                    onChange={handleFileChange}
+                    accept=".pdf"
+                    className="hidden"
+                  />
+                  <label htmlFor="file" className="cursor-pointer">
+                    <span className="text-academic-blue font-medium">Cliquez pour choisir un fichier</span>
+                  </label>
+                  <p className="text-sm text-academic-slate mt-2">
+                    Format accepté: PDF uniquement (max 20 MB)
+                  </p>
+                  {formData.file && (
+                    <p className="text-sm text-academic-blue mt-2 font-medium">
+                      Fichier sélectionné: {formData.file.name}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-6">
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="bg-gradient-to-r from-academic-gold to-yellow-500 hover:from-yellow-500 hover:to-academic-gold text-white px-8 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+              >
+                {isSubmitting ? 'Soumission...' : 'Soumettre le travail'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};

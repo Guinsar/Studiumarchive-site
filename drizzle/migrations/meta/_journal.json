@@ -1,0 +1,55 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798473868379,
+      "tag": "0000_restrict_document_storage_listing_to_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798474326497,
+      "tag": "0001_protect_private_profiles_and_reserved_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798476153013,
+      "tag": "0002_secure_library_files_roles_and_metrics",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798476645850,
+      "tag": "0003_scope_library_reads_to_owners_and_staff",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798477230963,
+      "tag": "0004_add_controlled_member_collaboration",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798538873139,
+      "tag": "0005_secure_private_files_and_parent_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798542600000,
+      "tag": "0006_fix_signup_notifications_and_private_bucket",
+      "breakpoints": true
+    }
+  ]
+}

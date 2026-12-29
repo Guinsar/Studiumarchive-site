@@ -1,0 +1,41 @@
+import { useNavigate } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { libraryUrlForTag, type TagVariant } from '@/lib/tags';
+import { cn } from '@/lib/utils';
+
+interface ClickableTagProps {
+  tag: string;
+  /** Par défaut, le tag ouvre la bibliothèque avec le filtre correspondant. */
+  onClick?: (tag: string) => void;
+  variant?: TagVariant;
+  className?: string;
+}
+
+export const ClickableTag = ({ tag, onClick, variant = 'default', className }: ClickableTagProps) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (onClick) onClick(tag);
+    else navigate(libraryUrlForTag(tag, variant));
+  };
+
+  const variantStyles = {
+    default: 'border-slate-300 text-slate-600 hover:bg-slate-100 hover:border-slate-400',
+    domain: 'bg-academic-blue/10 text-academic-blue hover:bg-academic-blue/20 border-transparent',
+    level: 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 border-transparent',
+  };
+
+  return (
+    <Badge
+      variant="outline"
+      onClick={handleClick}
+      className={cn(
+        "cursor-pointer transition-all duration-200 hover:scale-105",
+        variantStyles[variant],
+        className
+      )}
+    >
+      {tag}
+    </Badge>
+  );
+};
