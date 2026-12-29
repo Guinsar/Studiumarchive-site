@@ -10,6 +10,7 @@ import { Upload, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useMembershipStatus } from '@/hooks/useMembershipStatus';
 import { describeSubmissionError, preparePdf } from '@/lib/submission';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -31,6 +32,7 @@ export const SubmissionForm = () => {
 
   const { toast } = useToast();
   const { user } = useAuth();
+  const { isStaff } = useMembershipStatus();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,7 +108,9 @@ export const SubmissionForm = () => {
 
       toast({
         title: "Travail soumis avec succès !",
-        description: "Votre document a été ajouté à la bibliothèque académique.",
+        description: isStaff
+          ? "Votre document a été ajouté à la bibliothèque académique."
+          : "Il sera visible après validation. Suivez-le dans votre tableau de bord.",
       });
 
       // Reset form

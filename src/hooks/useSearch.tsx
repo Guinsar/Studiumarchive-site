@@ -1,3 +1,4 @@
+import { isPublished } from '@/lib/documentStatus';
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -90,7 +91,7 @@ export const useSearch = () => {
 
       if (error) throw error;
 
-      setResults(data || []);
+      setResults((data || []).filter(isPublished));
 
       toast({
         title: "Recherche effectuée",

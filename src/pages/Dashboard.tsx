@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { PdfPreview } from '@/components/PdfPreview';
 import { SocialShare } from '@/components/SocialShare';
+import { AuthorDocumentActions } from '@/components/AuthorDocumentActions';
+import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ClickableTag } from '@/components/ClickableTag';
 import { 
   FileText, MessageSquare, Star, Eye, Download, Heart, 
@@ -74,7 +76,6 @@ export default function Dashboard() {
   const fetchData = async () => {
     if (!user) return;
 
-    setLoading(true);
     try {
       // Fetch user's documents
       const { data: docsData, error: docsError } = await supabase
@@ -256,7 +257,7 @@ export default function Dashboard() {
 
           {/* Tabs */}
           <Tabs defaultValue="documents" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid h-auto w-full grid-cols-1 sm:grid-cols-3">
               <TabsTrigger value="documents">Mes Documents</TabsTrigger>
               <TabsTrigger value="favorites">
                 <Heart className="h-4 w-4 mr-2" />
@@ -282,7 +283,7 @@ export default function Dashboard() {
                     <CardHeader className="pb-2">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <CardTitle className="text-lg">{doc.title}</CardTitle>
+                          <CardTitle className="text-lg flex flex-wrap items-center gap-2">{doc.title}<DocumentStatusBadge status={doc.status} /></CardTitle>
                           <CardDescription className="flex items-center gap-2 mt-1">
                             <Calendar className="h-3 w-3" />
                             {format(new Date(doc.created_at), 'dd MMMM yyyy', { locale: fr })}
@@ -295,6 +296,11 @@ export default function Dashboard() {
                       </div>
                     </CardHeader>
                     <CardContent>
+                      {doc.status === 'rejected' && doc.review_note && (
+                        <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-900">
+                          Motif du refus : {doc.review_note}
+                        </p>
+                      )}
                       {doc.description && (
                         <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
                           {doc.description}
@@ -334,6 +340,9 @@ export default function Dashboard() {
                         {doc.file_url && (
                           <PdfPreview fileUrl={doc.file_url} title={doc.title} />
                         )}
+                      </div>
+                      <div className="mt-4 border-t pt-4">
+                        <AuthorDocumentActions document={doc} onChanged={fetchData} />
                       </div>
                     </CardContent>
                   </Card>

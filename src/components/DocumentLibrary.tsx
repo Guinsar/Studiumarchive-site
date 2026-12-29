@@ -1,3 +1,4 @@
+import { isPublished } from '@/lib/documentStatus';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,7 +60,7 @@ export const DocumentLibrary = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setDocuments(data || []);
+      setDocuments((data || []).filter(isPublished));
     } catch (error) {
       console.error('Error fetching documents:', error);
       toast({
@@ -140,7 +141,7 @@ export const DocumentLibrary = () => {
 
       {isAdmin && (
         <div className="mb-6 p-4 bg-primary/5 border border-primary/20 rounded-lg">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="font-semibold text-foreground">Mode Administrateur</h3>
               <p className="text-sm text-muted-foreground">Vous pouvez ajouter des documents officiels directement.</p>
@@ -212,16 +213,16 @@ export const DocumentLibrary = () => {
 
       <div className="grid gap-6">
         {sortedDocuments.map((doc) => (
-          <Card key={doc.id} className="shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 bg-white/90 backdrop-blur-sm">
+          <Card key={doc.id} className="min-w-0 shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 bg-white/90 backdrop-blur-sm">
             <CardHeader className="pb-4">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-start justify-between">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
                     <CardTitle className="text-xl text-academic-navy mb-2 hover:text-academic-blue transition-colors">
                       <Link to={`/document/${doc.id}`}>{doc.title}</Link>
                       {doc.is_verified && <VerifiedBadge className="ml-2 align-middle" />}
                     </CardTitle>
-                    <div className="flex items-center gap-2 ml-4">
+                    <div className="flex items-center gap-2 mb-3 sm:ml-4 sm:mb-0">
                       <FavoriteButton documentId={doc.id} variant="icon" />
                       <AddToCollection documentId={doc.id} variant="icon" />
                       <SocialShare path={`/document/${doc.id}`} title={doc.title} description={doc.description || ''} />

@@ -1,3 +1,4 @@
+import { isPublished } from '@/lib/documentStatus';
 import { useEffect, useState } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { Header } from '@/components/Header';
@@ -39,7 +40,7 @@ const DomainPage = () => {
       .order('created_at', { ascending: false })
       .then(({ data }) => {
         if (!active) return;
-        setDocuments(data || []);
+        setDocuments((data || []).filter(isPublished));
         setLoading(false);
       });
     return () => {

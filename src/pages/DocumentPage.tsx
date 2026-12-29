@@ -17,6 +17,8 @@ import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { AddToCollection } from '@/components/AddToCollection';
 import { SimilarDocuments } from '@/components/SimilarDocuments';
 import { MemberGate } from '@/components/MemberGate';
+import { isPublished } from '@/lib/documentStatus';
+import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ReportDialog } from '@/components/ReportDialog';
 import { downloadDocument } from '@/lib/documentFiles';
 
@@ -151,7 +153,7 @@ const DocumentPage = () => {
             <div className="text-center py-16">
               <h1 className="text-2xl text-academic-navy mb-2">Document introuvable</h1>
               <p className="text-academic-slate">
-                Ce document n'existe pas, a été supprimé, ou votre compte n'est pas encore validé.
+                Ce document n'existe pas, attend sa validation, ou votre compte n'est pas encore validé.
               </p>
             </div>
           </MemberGate>
@@ -161,7 +163,7 @@ const DocumentPage = () => {
           <article className="space-y-6">
             <Card className="border-0 bg-white/90 backdrop-blur-sm shadow-lg">
               <CardHeader>
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <h1 className="text-2xl font-semibold text-academic-navy flex items-center gap-2 flex-wrap">{doc.title}{doc.is_verified && <VerifiedBadge />}</h1>
                   <div className="flex items-center gap-2">
                     <FavoriteButton documentId={doc.id} variant="icon" />
@@ -189,6 +191,14 @@ const DocumentPage = () => {
                 )}
               </CardHeader>
               <CardContent className="space-y-4">
+                {!isPublished(doc) && (
+                  <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                    <DocumentStatusBadge status={doc.status} />
+                    <p className="mt-2">
+                      {doc.review_note || "Seuls l'auteur et les responsables du site voient ce travail pour l'instant."}
+                    </p>
+                  </div>
+                )}
                 {doc.description && <p className="text-academic-slate">{doc.description}</p>}
 
                 <div className="flex flex-wrap gap-2">

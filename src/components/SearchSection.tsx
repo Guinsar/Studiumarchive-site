@@ -269,7 +269,7 @@ export const SearchSection = () => {
               </h2>
               <div className="grid gap-6">
                 {results.map((doc) => (
-                  <Card key={doc.id} className="shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 bg-white/90 backdrop-blur-sm">
+                  <Card key={doc.id} className="min-w-0 shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 bg-white/90 backdrop-blur-sm">
                     <CardHeader className="pb-4">
                       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                         <div className="flex-1">
@@ -277,7 +277,7 @@ export const SearchSection = () => {
                             <CardTitle className="text-xl text-academic-navy mb-2 hover:text-academic-blue transition-colors cursor-pointer">
                               {doc.title}
                             </CardTitle>
-                            <div className="flex items-center gap-2 ml-4">
+                            <div className="flex items-center gap-2 mb-3 sm:ml-4 sm:mb-0">
                               <FavoriteButton documentId={doc.id} variant="icon" />
                               <SocialShare path={`/document/${doc.id}`} title={doc.title} description={doc.description || ''} />
                             </div>

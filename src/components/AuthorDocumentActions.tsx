@@ -1,0 +1,177 @@
+import { useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { Constants, type Database } from '@/integrations/supabase/types';
+import { deleteOwnDocument } from '@/lib/documentFiles';
+import { describeSubmissionError, preparePdf } from '@/lib/submission';
+
+type Document = Database['public']['Tables']['documents']['Row'];
+
+interface AuthorDocumentActionsProps {
+  document: Document;
+  onChanged: () => void;
+}
+
+const toForm = (doc: Document) => ({
+  title: doc.title,
+  institution: doc.institution ?? '',
+  year: doc.year ? String(doc.year) : '',
+  domain: doc.domain,
+  level: doc.level,
+  description: doc.description ?? '',
+  keywords: (doc.keywords ?? []).join(', '),
+});
+
+const selectClass = 'w-full px-3 py-2 border rounded-md bg-background text-sm';
+
+/** Corriger ou retirer un travail, réservé à son auteur. */
+export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocumentActionsProps) => {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(() => toForm(doc));
+  const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const openDialog = () => {
+    setForm(toForm(doc));
+    setFile(null);
+    setOpen(true);
+  };
+
+  const handleSave = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    let newPath: string | null = null;
+    try {
+      if (file) {
+        const pdf = await preparePdf(file);
+        const path = `${doc.user_id}/${Date.now()}.pdf`;
+        const { error: uploadError } = await supabase.storage
+          .from('documents')
+          .upload(path, pdf, { contentType: 'application/pdf', upsert: false });
+        if (uploadError) throw uploadError;
+        newPath = path;
+      }
+
+      const { error } = await supabase
+        .from('documents')
+        .update({
+          title: form.title.trim(),
+          institution: form.institution.trim() || null,
+          year: form.year ? parseInt(form.year) : null,
+          domain: form.domain,
+          level: form.level,
+          description: form.description.trim() || null,
+          keywords: form.keywords.split(',').map((keyword) => keyword.trim()).filter(Boolean),
+          ...(newPath ? { file_url: newPath } : {}),
+        })
+        .eq('id', doc.id);
+      if (error) throw error;
+
+      // L'ancien PDF n'est plus utilisé par aucune fiche.
+      if (newPath && doc.file_url) await supabase.storage.from('documents').remove([doc.file_url]);
+
+      setOpen(false);
+      toast({
+        title: 'Travail mis à jour',
+        description: newPath || doc.status === 'rejected' ? 'Il repasse en attente de validation.' : undefined,
+      });
+      onChanged();
+    } catch (error) {
+      if (newPath) await supabase.storage.from('documents').remove([newPath]);
+      console.error('Error updating document:', error);
+      toast({ title: 'Modification impossible', description: describeSubmissionError(error), variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteOwnDocument(doc);
+      toast({ title: 'Travail retiré' });
+      onChanged();
+    } catch (error) {
+      console.error('Error deleting document:', error);
+      toast({ title: 'Suppression impossible', description: 'Le travail est toujours en ligne. Réessayez.', variant: 'destructive' });
+    }
+  };
+
+  const field = (name: keyof typeof form) => ({
+    id: `edit-${name}`,
+    value: form[name],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+      setForm((previous) => ({ ...previous, [name]: e.target.value })),
+  });
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button size="sm" variant="outline" onClick={openDialog}>
+        <Pencil className="h-4 w-4 mr-1" /> Modifier
+      </Button>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button size="sm" variant="outline" className="text-destructive">
+            <Trash2 className="h-4 w-4 mr-1" /> Retirer
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Retirer ce travail ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              « {doc.title} », son PDF, ses notes et ses commentaires seront supprimés définitivement.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Retirer définitivement</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Modifier le travail</DialogTitle>
+            <DialogDescription>Un PDF remplacé doit être validé de nouveau avant d'être visible.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="space-y-1"><Label htmlFor="edit-title">Titre *</Label><Input {...field('title')} required /></div>
+            <div className="space-y-1"><Label htmlFor="edit-institution">Établissement</Label><Input {...field('institution')} /></div>
+            <div className="space-y-1"><Label htmlFor="edit-year">Année</Label><Input {...field('year')} type="number" min="1900" max="2100" /></div>
+            <div className="space-y-1">
+              <Label htmlFor="edit-domain">Domaine</Label>
+              <select {...field('domain')} className={selectClass}>
+                {Constants.public.Enums.domain_type.map((domain) => <option key={domain}>{domain}</option>)}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="edit-level">Niveau</Label>
+              <select {...field('level')} className={selectClass}>
+                {Constants.public.Enums.level_type.map((level) => <option key={level}>{level}</option>)}
+              </select>
+            </div>
+            <div className="space-y-1"><Label htmlFor="edit-description">Description</Label><Textarea {...field('description')} rows={4} /></div>
+            <div className="space-y-1"><Label htmlFor="edit-keywords">Mots-clés, séparés par des virgules</Label><Input {...field('keywords')} /></div>
+            <div className="space-y-1">
+              <Label htmlFor="edit-file">Remplacer le PDF (facultatif)</Label>
+              <Input id="edit-file" type="file" accept=".pdf,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            </div>
+            <Button type="submit" className="w-full" disabled={saving || !form.title.trim()}>
+              {saving ? 'Enregistrement...' : 'Enregistrer'}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};

@@ -1,3 +1,4 @@
+import { isPublished } from '@/lib/documentStatus';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Header } from '@/components/Header';
@@ -26,7 +27,7 @@ const AuthorProfile = () => {
         supabase.from('documents').select('*').eq('user_id', id).order('created_at', { ascending: false }),
       ]);
       setProfile(profileRes.data);
-      setDocuments(docsRes.data || []);
+      setDocuments((docsRes.data || []).filter(isPublished));
       setLoading(false);
     };
     load();

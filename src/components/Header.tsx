@@ -23,26 +23,37 @@ export const Header = () => {
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
+    setIsMenuOpen(false);
     await signOut();
     navigate('/auth');
   };
+
+  const mobileLink = (to: string, label: string) => (
+    <Link
+      to={to}
+      onClick={() => setIsMenuOpen(false)}
+      className="py-1 text-academic-slate hover:text-academic-blue transition-colors"
+    >
+      {label}
+    </Link>
+  );
 
   return (
     <header className="bg-white/90 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center space-x-3">
+          <Link to="/" className="flex min-w-0 items-center space-x-2 sm:space-x-3">
             <div className="p-2 bg-gradient-to-r from-academic-blue to-indigo-600 rounded-lg">
               <Book className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-academic-navy">StudiumArchive</h1>
-              <p className="text-xs text-academic-slate">Hub Académique Étudiant</p>
+              <h1 className="text-base sm:text-xl font-bold text-academic-navy">StudiumArchive</h1>
+              <p className="hidden sm:block text-xs text-academic-slate">Hub Académique Étudiant</p>
             </div>
           </Link>
 
-          <div className="hidden md:flex items-center space-x-6">
-            <nav className="flex items-center space-x-6">
+          <div className="flex items-center md:space-x-6">
+            <nav className="hidden md:flex items-center space-x-6">
               <Link to="/" className="text-academic-slate hover:text-academic-blue transition-colors">
                 Accueil
               </Link>
@@ -70,11 +81,11 @@ export const Header = () => {
               </Link>
             </nav>
             
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center sm:space-x-2">
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-academic-slate"
+                className="hidden md:inline-flex text-academic-slate"
                 onClick={() => navigate('/?tab=search')}
               >
                 <Search className="h-4 w-4 mr-2" />
@@ -88,7 +99,7 @@ export const Header = () => {
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="text-academic-slate">
+                    <Button variant="ghost" size="sm" className="hidden md:inline-flex text-academic-slate">
                       <User className="h-4 w-4 mr-2" />
                       <span className="hidden lg:inline">{user.email}</span>
                       <span className="lg:hidden">Profil</span>
@@ -129,29 +140,32 @@ export const Header = () => {
                 <Button 
                   onClick={() => navigate('/auth')}
                   size="sm"
-                  className="bg-academic-blue hover:bg-blue-700"
+                  className="hidden md:inline-flex bg-academic-blue hover:bg-blue-700"
                 >
                   <User className="h-4 w-4 mr-2" />
                   Connexion
                 </Button>
               )}
+
+              <button
+                type="button"
+                aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                aria-expanded={isMenuOpen}
+                className="md:hidden p-2 text-academic-slate"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+              >
+                <div className="w-5 h-5 flex flex-col justify-center space-y-1">
+                  <div className="w-full h-0.5 bg-current"></div>
+                  <div className="w-full h-0.5 bg-current"></div>
+                  <div className="w-full h-0.5 bg-current"></div>
+                </div>
+              </button>
             </div>
           </div>
-
-          <button
-            className="md:hidden p-2 text-academic-slate"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            <div className="w-5 h-5 flex flex-col justify-center space-y-1">
-              <div className="w-full h-0.5 bg-current"></div>
-              <div className="w-full h-0.5 bg-current"></div>
-              <div className="w-full h-0.5 bg-current"></div>
-            </div>
-          </button>
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden mt-4 p-4 bg-white rounded-lg shadow-lg border animate-slide-in">
+          <div className="md:hidden mt-4 max-h-[75vh] overflow-y-auto p-4 bg-white rounded-lg shadow-lg border animate-slide-in">
             <nav className="flex flex-col space-y-3">
               <Link to="/" onClick={() => setIsMenuOpen(false)} className="text-academic-slate hover:text-academic-blue transition-colors">
                 Accueil
@@ -178,28 +192,26 @@ export const Header = () => {
                   </Link>
                 ))}
               </div>
+              <hr className="my-2" />
               {user ? (
                 <>
-                  <button 
-                    onClick={() => navigate('/profile')}
-                    className="text-left text-academic-slate hover:text-academic-blue transition-colors"
-                  >
-                    Mon profil
-                  </button>
-                  <button 
+                  {(isAdmin || isModerator) && mobileLink('/admin', isAdmin ? 'Administration' : 'Espace intervenant')}
+                  {mobileLink('/?tab=submit', 'Soumettre un travail')}
+                  {mobileLink('/?tab=conversations', 'Conversations')}
+                  {mobileLink('/dashboard', 'Tableau de bord')}
+                  {mobileLink('/collections', 'Mes collections')}
+                  {mobileLink('/bibliographie', 'Exporter une bibliographie')}
+                  {mobileLink('/profile', 'Mon profil')}
+                  <button
+                    type="button"
                     onClick={handleSignOut}
-                    className="text-left text-academic-slate hover:text-academic-blue transition-colors"
+                    className="py-1 text-left text-academic-slate hover:text-academic-blue transition-colors"
                   >
                     Se déconnecter
                   </button>
                 </>
               ) : (
-                <button 
-                  onClick={() => navigate('/auth')}
-                  className="text-left text-academic-blue hover:text-blue-700 font-medium transition-colors"
-                >
-                  Connexion
-                </button>
+                mobileLink('/auth', 'Connexion')
               )}
             </nav>
           </div>

@@ -202,7 +202,7 @@ export default function Profile() {
           {/* Profile Header */}
           <Card className="mb-8">
             <CardHeader>
-              <div className="flex items-start justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex items-center space-x-4">
                   <Avatar className="h-20 w-20">
                     <AvatarImage src={profile.avatar_url} />

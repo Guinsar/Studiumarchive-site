@@ -5,7 +5,7 @@ export const HeroSection = () => {
   return (
     <section className="text-center py-16 animate-fade-in">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-5xl md:text-6xl font-bold text-academic-navy mb-6">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-academic-navy mb-6">
           Centralisez vos
           <span className="bg-gradient-to-r from-academic-blue to-indigo-600 bg-clip-text text-transparent">
             {" "}travaux académiques

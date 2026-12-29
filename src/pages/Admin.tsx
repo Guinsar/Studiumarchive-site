@@ -10,6 +10,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUserRole } from '@/hooks/useUserRole';
 import { toast } from '@/hooks/use-toast';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { ReviewPanel } from '@/components/ReviewPanel';
+import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ReportsPanel } from '@/components/ReportsPanel';
 import { MemberApprovalPanel } from '@/components/MemberApprovalPanel';
 import type { Database } from '@/integrations/supabase/types';
@@ -90,6 +92,7 @@ const Admin = () => {
     return [...map.values()].filter((group) => group.length > 1);
   }, [documents]);
 
+  const pending = documents.filter((d) => d.status === 'pending');
   const filtered = documents.filter((d) => d.title.toLowerCase().includes(query.toLowerCase()));
 
   const toggleVerified = async (doc: Document) => {
@@ -205,8 +208,9 @@ const Admin = () => {
           {documents.length} documents · {documents.filter((d) => d.is_verified).length} certifiés · {duplicates.length} doublons potentiels
         </p>
 
-        <Tabs defaultValue="documents">
+        <Tabs defaultValue={pending.length ? 'review' : 'documents'}>
           <TabsList className="mb-4 h-auto flex-wrap justify-start">
+            <TabsTrigger value="review">À valider ({pending.length})</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
             <TabsTrigger value="duplicates">Doublons</TabsTrigger>
             <TabsTrigger value="reports">Signalements</TabsTrigger>
@@ -214,6 +218,14 @@ const Admin = () => {
             {isAdmin && <TabsTrigger value="team">Intervenants</TabsTrigger>}
             {isAdmin && <TabsTrigger value="members">Membres</TabsTrigger>}
           </TabsList>
+
+          <TabsContent value="review">
+            <ReviewPanel
+              documents={pending}
+              onReviewed={(id, changes) =>
+                setDocuments((prev) => prev.map((d) => (d.id === id ? { ...d, ...changes } : d)))}
+            />
+          </TabsContent>
 
           <TabsContent value="documents" className="space-y-3">
             <Input
@@ -234,6 +246,7 @@ const Admin = () => {
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
+                    <DocumentStatusBadge status={doc.status} />
                     {doc.is_verified && <VerifiedBadge />}
                     <Button size="sm" variant={doc.is_verified ? 'outline' : 'default'} onClick={() => toggleVerified(doc)}>
                       <BadgeCheck className="h-4 w-4 mr-1" />

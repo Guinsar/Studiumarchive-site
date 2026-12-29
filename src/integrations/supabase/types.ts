@@ -378,6 +378,10 @@ export type Database = {
           keywords: string[] | null
           level: Database["public"]["Enums"]["level_type"]
           ratings_count: number | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
           title: string
           updated_at: string
           user_id: string
@@ -400,6 +404,10 @@ export type Database = {
           keywords?: string[] | null
           level: Database["public"]["Enums"]["level_type"]
           ratings_count?: number | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
           title: string
           updated_at?: string
           user_id: string
@@ -421,6 +429,10 @@ export type Database = {
           keywords?: string[] | null
           level?: Database["public"]["Enums"]["level_type"]
           ratings_count?: number | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
           title?: string
           updated_at?: string
           user_id?: string
@@ -772,6 +784,10 @@ export type Database = {
       }
       increment_document_views: {
         Args: { _document_id: string }
+        Returns: undefined
+      }
+      review_document: {
+        Args: { _document_id: string; _note?: string; _status: string }
         Returns: undefined
       }
       set_document_verification: {

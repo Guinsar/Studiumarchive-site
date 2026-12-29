@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { MessageCircle, Send, Plus, Search, User, Clock, Heart } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Send, Plus, Search, User, Clock, Heart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { NewConversationDialog } from './NewConversationDialog';
+import { useMemberNames } from '@/hooks/useMemberNames';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import type { Database } from '@/integrations/supabase/types';
@@ -133,6 +134,7 @@ export const ConversationSection = () => {
     }
   };
 
+  const nameOf = useMemberNames([...conversations, ...messages].map((item) => item.user_id));
   const selectedConv = conversations.find(c => c.id === selectedConversation);
 
   if (loading) {
@@ -198,7 +200,7 @@ export const ConversationSection = () => {
 
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Liste des conversations */}
-        <div className="lg:col-span-1 space-y-4">
+        <div className={`lg:col-span-1 space-y-4 ${selectedConv ? 'hidden lg:block' : ''}`}>
           <h3 className="font-semibold text-lg text-academic-navy">Discussions actives</h3>
           {filteredConversations.length === 0 && (
             <p className="text-sm text-academic-slate">Aucune conversation pour le moment.</p>
@@ -252,13 +254,19 @@ export const ConversationSection = () => {
         </div>
 
         {/* Zone de conversation */}
-        <div className="lg:col-span-2">
+        <div className={`lg:col-span-2 ${selectedConv ? '' : 'hidden lg:block'}`}>
+          {selectedConv && (
+            <Button variant="ghost" className="lg:hidden mb-2" onClick={() => setSearchParams({ tab: 'conversations' })}>
+              <ArrowLeft className="w-4 h-4 mr-2" /> Toutes les conversations
+            </Button>
+          )}
           {selectedConv ? (
             <Card className="h-[600px] flex flex-col">
               <CardHeader className="border-b">
                 <CardTitle className="text-xl text-academic-navy">
                   {selectedConv.title}
                 </CardTitle>
+                <p className="text-sm text-academic-slate">Sujet ouvert par {nameOf(selectedConv.user_id)}</p>
                 <div className="flex items-center justify-between">
                   {selectedConv.category && (
                     <Badge className="bg-academic-blue/10 text-academic-blue">
@@ -283,12 +291,14 @@ export const ConversationSection = () => {
                           <User className="w-4 h-4 text-academic-blue" />
                         </div>
                         <span className="text-sm text-academic-slate">
+                          <strong className="font-medium text-academic-navy">{nameOf(message.user_id)}</strong>
+                          {' · '}
                           {new Date(message.created_at).toLocaleString('fr-FR')}
                         </span>
                       </div>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-3 ml-10">
-                      <p className="text-academic-slate">{message.content}</p>
+                      <p className="text-academic-slate whitespace-pre-wrap break-words">{message.content}</p>
                     </div>
                   </div>
                 ))}

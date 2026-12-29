@@ -1,3 +1,4 @@
+import { isPublished } from '@/lib/documentStatus';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -48,7 +49,7 @@ export const SimilarDocuments = ({ domain, level, currentId }: SimilarDocumentsP
         data = [...(data || []), ...extra];
       }
 
-      setDocuments((data || []).slice(0, 4));
+      setDocuments((data || []).filter(isPublished).slice(0, 4));
       setLoading(false);
     };
     load();

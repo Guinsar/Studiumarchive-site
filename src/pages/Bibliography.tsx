@@ -1,3 +1,4 @@
+import { isPublished } from '@/lib/documentStatus';
 import { useEffect, useMemo, useState } from 'react';
 import { Header } from '@/components/Header';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ const Bibliography = () => {
     document.title = 'Exporter une bibliographie | StudiumArchive';
     const load = async () => {
       const { data } = await supabase.from('documents').select('*').order('title');
-      const docs = data || [];
+      const docs = (data || []).filter(isPublished);
       setDocuments(docs);
       const ids = [...new Set(docs.map((d) => d.user_id))];
       if (ids.length) {

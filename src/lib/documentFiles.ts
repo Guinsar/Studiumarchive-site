@@ -57,3 +57,16 @@ export const downloadDocument = async (doc: { id: string; title: string; file_ur
   const { error } = await supabase.rpc('increment_document_downloads', { _document_id: doc.id });
   if (error) console.error('Error incrementing document downloads:', error);
 };
+
+/** Retire un travail de son auteur : la fiche d'abord, puis son PDF. */
+export const deleteOwnDocument = async (doc: { id: string; file_url: string | null }) => {
+  const { data, error } = await supabase.from('documents').delete().eq('id', doc.id).select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('document_not_deleted');
+
+  const path = doc.file_url ? getDocumentStoragePath(doc.file_url) : null;
+  if (path) {
+    const { error: storageError } = await supabase.storage.from('documents').remove([path]);
+    if (storageError) console.error('Error removing document file:', storageError);
+  }
+};
