@@ -10,6 +10,7 @@ import { Upload, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { describeSubmissionError, preparePdf } from '@/lib/submission';
 import type { Database } from '@/integrations/supabase/types';
 
 type DomainType = Database['public']['Enums']['domain_type'];
@@ -65,13 +66,13 @@ export const SubmissionForm = () => {
 
     try {
       // Upload file to Supabase Storage
-      const fileExt = formData.file.name.split('.').pop();
-      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      const fileName = `${user.id}/${Date.now()}.pdf`;
       
       const { error: uploadError } = await supabase.storage
         .from('documents')
         .upload(fileName, formData.file, {
           cacheControl: '3600',
+          contentType: 'application/pdf',
           upsert: false
         });
 
@@ -97,7 +98,11 @@ export const SubmissionForm = () => {
           file_url: fileName,
         });
 
-      if (error) throw error;
+      if (error) {
+        // Ne pas laisser dans le stockage un fichier sans fiche.
+        await supabase.storage.from('documents').remove([fileName]);
+        throw error;
+      }
 
       toast({
         title: "Travail soumis avec succès !",
@@ -119,7 +124,7 @@ export const SubmissionForm = () => {
       console.error('Error submitting document:', error);
       toast({
         title: "Erreur",
-        description: "Impossible de soumettre le document. Veuillez réessayer.",
+        description: describeSubmissionError(error),
         variant: "destructive",
       });
     } finally {
@@ -127,35 +132,32 @@ export const SubmissionForm = () => {
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      // Validate file type
-      if (file.type !== 'application/pdf') {
-        toast({
-          title: "Format invalide",
-          description: "Seuls les fichiers PDF sont acceptés.",
-          variant: "destructive",
-        });
-        e.target.value = '';
-        return;
-      }
-
-      // Validate file size (max 20MB)
-      const maxSize = 20 * 1024 * 1024; // 20MB in bytes
-      if (file.size > maxSize) {
-        toast({
-          title: "Fichier trop volumineux",
-          description: "La taille maximale autorisée est de 20 MB.",
-          variant: "destructive",
-        });
-        e.target.value = '';
-        return;
-      }
-
-      setFormData({ ...formData, file });
-      e.target.value = '';
+  const selectFile = async (selected: File) => {
+    try {
+      const file = await preparePdf(selected);
+      setFormData((previous) => ({ ...previous, file }));
+    } catch (error) {
+      console.error('Error reading selected file:', error);
+      toast({
+        title: "Fichier refusé",
+        description: describeSubmissionError(error),
+        variant: "destructive",
+      });
     }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    if (file) await selectFile(file);
+    // Permet de choisir de nouveau le même fichier.
+    input.value = '';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file) selectFile(file);
   };
 
   const domains: DomainType[] = [
@@ -301,30 +303,31 @@ export const SubmissionForm = () => {
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="file" className="text-academic-navy font-medium">
-                  Fichier du travail *
-                </Label>
-                <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:border-academic-blue transition-colors">
+                <span className="text-sm text-academic-navy font-medium">Fichier du travail *</span>
+                <label
+                  htmlFor="file"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleDrop}
+                  className="block cursor-pointer border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:border-academic-blue focus-within:border-academic-blue transition-colors"
+                >
                   <Upload className="h-12 w-12 text-academic-slate mx-auto mb-4" />
                   <input
                     id="file"
                     type="file"
                     onChange={handleFileChange}
-                    accept=".pdf"
-                    className="hidden"
+                    accept=".pdf,application/pdf"
+                    className="sr-only"
                   />
-                  <label htmlFor="file" className="cursor-pointer">
-                    <span className="text-academic-blue font-medium">Cliquez pour choisir un fichier</span>
-                  </label>
-                  <p className="text-sm text-academic-slate mt-2">
-                    Format accepté: PDF uniquement (max 20 MB)
-                  </p>
+                  <span className="text-academic-blue font-medium">
+                    Cliquez ici ou glissez votre fichier PDF
+                  </span>
+                  <span className="block text-sm text-academic-slate mt-2">PDF uniquement, 20 Mo maximum</span>
                   {formData.file && (
-                    <p className="text-sm text-academic-blue mt-2 font-medium">
-                      Fichier sélectionné: {formData.file.name}
-                    </p>
+                    <span className="block text-sm text-academic-blue mt-2 font-medium break-all">
+                      Fichier sélectionné : {formData.file.name}
+                    </span>
                   )}
-                </div>
+                </label>
               </div>
             </div>
 
