@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { MemberAvatar } from '@/components/MemberAvatar';
 
 interface Comment {
   id: string;
@@ -112,18 +112,6 @@ export const DocumentComments = ({ documentId }: DocumentCommentsProps) => {
     }
   };
 
-  const getInitials = (name: string | null) => {
-    if (name) {
-      return name
-        .split(' ')
-        .map(n => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2);
-    }
-    return '?';
-  };
-
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
@@ -165,11 +153,7 @@ export const DocumentComments = ({ documentId }: DocumentCommentsProps) => {
         ) : (
           comments.map((comment) => (
             <div key={comment.id} className="flex gap-3 p-4 bg-muted/30 rounded-lg">
-              <Avatar className="h-10 w-10">
-                <AvatarFallback className="bg-academic-blue text-white">
-                  {getInitials(comment.profiles?.full_name || null)}
-                </AvatarFallback>
-              </Avatar>
+              <MemberAvatar id={comment.user_id} name={comment.profiles?.full_name || 'Utilisateur'} className="h-10 w-10 text-sm" />
               <div className="flex-1 space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-sm">

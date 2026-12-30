@@ -78,6 +78,13 @@
       "when": 1798632000000,
       "tag": "0010_authors_correct_work_type",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798666000000,
+      "tag": "0011_profile_photos_and_private_profiles",
+      "breakpoints": true
     }
   ]
 }

@@ -867,6 +867,10 @@ export type Database = {
         Args: { _document_id: string; _work_type: string }
         Returns: undefined
       }
+      set_profile_photo: {
+        Args: { _photo: string | null }
+        Returns: undefined
+      }
       set_weekly_question: {
         Args: { _conversation_id: string | null }
         Returns: undefined

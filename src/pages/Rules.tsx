@@ -80,7 +80,7 @@ const Rules = () => {
           <ul>
             <li>Votre nom et votre adresse e-mail, pour créer et valider votre compte.</li>
             <li>Votre mot de passe, sous une forme chiffrée : personne ne peut le lire.</li>
-            <li>Ce que vous ajoutez vous-même : établissement, présentation, travaux, notes, commentaires, messages, demandes et favoris.</li>
+            <li>Ce que vous ajoutez vous-même : établissement, présentation, photo, travaux, notes, commentaires, messages, demandes et favoris.</li>
             <li>Les données techniques nécessaires au fonctionnement, comme l'adresse IP enregistrée par nos hébergeurs.</li>
           </ul>
           <p>
@@ -91,7 +91,7 @@ const Rules = () => {
 
         <Section title="Qui peut les voir">
           <p>
-            Les membres validés voient votre nom, votre profil, vos travaux publiés et vos messages. Votre adresse e-mail
+            Les membres validés voient votre nom, votre photo, votre profil, vos travaux publiés et vos messages. Votre adresse e-mail
             n'est visible que par les administrateurs. Les intervenants peuvent lire les travaux en attente.
           </p>
           <p>
