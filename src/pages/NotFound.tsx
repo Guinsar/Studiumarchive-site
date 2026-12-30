@@ -1,9 +1,11 @@
+import { usePhrase } from '@/hooks/usePhrase';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { PageBand } from '@/components/PageBand';
 
 const NotFound = () => {
+  const title = usePhrase('notFound');
   useEffect(() => {
     document.title = 'Page introuvable | StudiumArchive';
   }, []);
@@ -11,7 +13,7 @@ const NotFound = () => {
   return (
     <div className="min-h-screen bg-page">
       <Header />
-      <PageBand title="Cette page n'est pas sur l'étagère">
+      <PageBand title={title}>
         <p>L'adresse est peut-être incomplète, ou la page a été retirée.</p>
       </PageBand>
       <main className="container mx-auto flex max-w-5xl flex-wrap gap-3 px-4 py-10">

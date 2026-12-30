@@ -1,3 +1,4 @@
+import { usePhrase } from '@/hooks/usePhrase';
 
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -21,6 +22,8 @@ type DomainType = Database['public']['Enums']['domain_type'];
 type LevelType = Database['public']['Enums']['level_type'];
 
 export const SubmissionForm = () => {
+  const intro = usePhrase('submit');
+  const successTitle = usePhrase('submitted');
   const [formData, setFormData] = useState({
     title: '',
     institution: '',
@@ -133,7 +136,7 @@ export const SubmissionForm = () => {
       }
 
       toast({
-        title: "Bravo, travail déposé !",
+        title: successTitle,
         description: isStaff
           ? "Il est en ligne dans la bibliothèque."
           : request
@@ -230,6 +233,7 @@ export const SubmissionForm = () => {
             <FileText className="h-8 w-8 text-academic-gold" />
             Déposer un travail
           </CardTitle>
+          <p className="pt-2 text-academic-slate">{intro}</p>
         </CardHeader>
         
         <CardContent>

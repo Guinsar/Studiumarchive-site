@@ -1,3 +1,4 @@
+import { usePhrase } from '@/hooks/usePhrase';
 import { PageBand } from '@/components/PageBand';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -37,6 +38,7 @@ interface Stats {
 }
 
 export default function Dashboard() {
+  const intro = usePhrase('dashboard');
   const { user, loading: authLoading } = useAuth();
   const { favorites } = useFavorites();
   const navigate = useNavigate();
@@ -157,7 +159,7 @@ export default function Dashboard() {
       <Header />
       
       <PageBand title="Mon tableau de bord" width="max-w-6xl">
-        <p>Vos travaux, vos favoris et vos conversations au même endroit.</p>
+        <p>{intro}</p>
       </PageBand>
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">

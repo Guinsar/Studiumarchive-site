@@ -1,6 +1,8 @@
+import { usePhrase } from '@/hooks/usePhrase';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Heart, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Adage } from '@/components/Adage';
 import { BookPile, type PileBook } from '@/components/BookPile';
 import { CommunitySection } from '@/components/CommunitySection';
 import { MemberAvatar } from '@/components/MemberAvatar';
@@ -43,6 +45,10 @@ const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? '
 
 export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => {
   const { user, loading: authLoading } = useAuth();
+  const heroTitle = usePhrase('heroTitle');
+  const heroText = usePhrase('heroText');
+  const subjectsTitle = usePhrase('subjects');
+  const emptyPile = usePhrase('emptyPile');
   const { isApproved, loading: membershipLoading } = useMembershipStatus();
 
   const { data } = useQuery({
@@ -86,10 +92,10 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
         <section className="container mx-auto grid items-center gap-10 px-4 py-10 md:grid-cols-2 md:py-14">
           <div>
             <h1 className="font-display text-4xl leading-tight text-balance sm:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight">
-              Votre mémoire mérite mieux qu'un tiroir
+              {heroTitle}
             </h1>
             <p className="mt-5 max-w-prose text-lg leading-relaxed">
-              Partagez vos travaux de droit, lisez ceux des autres et trouvez de quoi nourrir votre prochain sujet.
+              {heroText}
             </p>
           {!authLoading && (
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -106,7 +112,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
           <BookPile books={books} />
           {recent.length > 0 && <h2 className="mt-3">Derniers travaux publiés</h2>}
           {data && recent.length === 0 && (
-            <p className="mt-3 font-semibold">La pile est vide pour l'instant. À vous de poser le premier !</p>
+            <p className="mt-3 font-semibold">{emptyPile}</p>
           )}
         </div>
         </section>
@@ -131,7 +137,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
 
       {user && isApproved && (
         <section>
-          <h2 className="font-display text-2xl text-academic-navy">Quelle matière vous donne du fil à retordre ?</h2>
+          <h2 className="font-display text-2xl text-academic-navy">{subjectsTitle}</h2>
           <ul className="mt-5 flex flex-wrap gap-3">
             {SUBJECTS.map((subject) => (
               <li key={subject.label}>
@@ -221,6 +227,8 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
           </ol>
         </section>
       )}
+
+      <Adage />
       </div>
     </div>
   );

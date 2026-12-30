@@ -1,3 +1,4 @@
+import { usePhrase } from '@/hooks/usePhrase';
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -21,6 +22,7 @@ type Conversation = Database['public']['Tables']['conversations']['Row'];
 type ConversationMessage = Database['public']['Tables']['conversation_messages']['Row'];
 
 export const ConversationSection = () => {
+  const intro = usePhrase('conversations');
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedConversation = searchParams.get('conversation');
   const setSelectedConversation = (id: string) => setSearchParams({ tab: 'conversations', conversation: id });
@@ -166,7 +168,7 @@ export const ConversationSection = () => {
         <div>
           <h2 className="text-3xl text-academic-navy mb-2">Conversations</h2>
           <p className="text-academic-slate">
-            Une question, un doute sur un arrêt, un sujet à débattre ? Lancez-vous.
+            {intro}
           </p>
         </div>
         <Button 

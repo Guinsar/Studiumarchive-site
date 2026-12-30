@@ -1,3 +1,4 @@
+import { usePhrase } from '@/hooks/usePhrase';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ import { useUserRole } from '@/hooks/useUserRole';
 import { supabase } from '@/integrations/supabase/client';
 
 export const RequestsSection = () => {
+  const intro = usePhrase('requests');
   const { user } = useAuth();
   const { isAdmin } = useUserRole();
   const { isApproved, loading: membershipLoading } = useMembershipStatus();
@@ -98,7 +100,7 @@ export const RequestsSection = () => {
         className="space-y-4 rounded-3xl bg-[#ffc93c] p-6 text-[#1e2a5e]"
       >
         <h2 className="text-3xl leading-tight">Je cherche…</h2>
-        <p>Décrivez le travail qu'il vous faut. Un autre étudiant l'a peut-être dans son ordinateur.</p>
+        <p>{intro}</p>
         <div className="space-y-1.5">
           <Label htmlFor="request-title">Le sujet *</Label>
           <Input

@@ -1,3 +1,4 @@
+import { usePhrase } from '@/hooks/usePhrase';
 import { AuthorLink } from '@/components/AuthorLink';
 import { useMemberNames } from '@/hooks/useMemberNames';
 import { isPublished } from '@/lib/documentStatus';
@@ -29,6 +30,8 @@ import { downloadDocument } from '@/lib/documentFiles';
 type Document = Database['public']['Tables']['documents']['Row'];
 
 export const DocumentLibrary = () => {
+  const intro = usePhrase('library');
+  const emptyTitle = usePhrase('libraryEmpty');
   const [searchParams, setSearchParams] = useSearchParams();
   const [sortBy, setSortBy] = useState('recent');
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -158,6 +161,8 @@ export const DocumentLibrary = () => {
         </div>
       )}
       
+      <p className="mb-6 font-display text-xl text-academic-navy">{intro}</p>
+
       <div className="grid gap-4 mb-8 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Select value={selectedType} onValueChange={(value) => setFilter('type', value)}>
@@ -368,7 +373,7 @@ export const DocumentLibrary = () => {
       {sortedDocuments.length === 0 && (
         <div className="text-center py-12">
           <Book className="h-16 w-16 text-academic-slate mx-auto mb-4" />
-          <h3 className="text-xl text-academic-navy mb-2">Rien sur cette étagère pour l'instant</h3>
+          <h3 className="text-xl text-academic-navy mb-2">{emptyTitle}</h3>
           <p className="text-academic-slate">
             {!isApproved && !hasFilters ? 'Vous n’avez pas encore déposé de document.' : 'Essayez un autre filtre, ou soyez le premier à déposer un travail sur ce sujet.'}
           </p>

@@ -1,3 +1,4 @@
+import { usePhrase } from '@/hooks/usePhrase';
 import { DeskObjects } from '@/components/DeskObjects';
 import { MotifStrip } from '@/components/PageBand';
 import { useState, useEffect } from 'react';
@@ -19,6 +20,7 @@ const nameSchema = z.string().min(2, "Le nom doit contenir au moins 2 caractère
 const Auth = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const title = usePhrase('auth');
   const [loading, setLoading] = useState(false);
   
   // Login form
@@ -181,7 +183,7 @@ const Auth = () => {
         </Link>
         <div className="hidden flex-1 flex-col justify-center px-8 md:flex lg:px-16">
           <h1 className="text-4xl leading-tight text-balance lg:text-5xl lg:leading-tight">
-            Entrez, il y a de la place sur l'étagère
+            {title}
           </h1>
           <p className="mt-4 max-w-prose text-lg">
             Une fois votre compte validé, vous pourrez lire, déposer et discuter avec les autres étudiants.
