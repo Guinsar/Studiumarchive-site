@@ -6,6 +6,8 @@ import { Adage } from '@/components/Adage';
 import { BookPile, type PileBook } from '@/components/BookPile';
 import { CommunitySection } from '@/components/CommunitySection';
 import { MemberAvatar } from '@/components/MemberAvatar';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useMemberNames } from '@/hooks/useMemberNames';
 import { useMembershipStatus } from '@/hooks/useMembershipStatus';
@@ -28,18 +30,14 @@ const SUBJECTS = [
   { label: 'Droit international', search: 'international', color: '#1e2a5e' },
 ];
 
-const STEP_COLORS = ['bg-[#ffc93c] text-[#1e2a5e]', 'bg-[#047857] text-white', 'bg-[#be123c] text-white'];
-
 const STEPS = [
   { title: 'Créez votre compte', text: "Un responsable du site vérifie qui vous êtes, puis ouvre l'accès." },
   { title: 'Lisez et échangez', text: 'Cherchez un travail, notez-le, posez une question dans les conversations.' },
   { title: 'Déposez le vôtre', text: "Votre PDF est relu avant d'être publié. Vous pouvez le modifier ou le retirer." },
 ];
 
-const primary =
-  'rounded-full bg-[#1e2a5e] px-7 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#be123c]';
-const secondary =
-  'rounded-full border-2 border-[#1e2a5e] px-7 py-3 text-center font-semibold text-[#1e2a5e] transition-colors hover:bg-[#1e2a5e] hover:text-white';
+const primary = cn(buttonVariants(), 'h-auto px-7 py-3.5 text-base font-semibold');
+const secondary = cn(buttonVariants({ variant: 'outline' }), 'h-auto px-7 py-3 text-base font-semibold dark:border-[#1e2a5e] dark:text-[#1e2a5e]');
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
 
@@ -92,7 +90,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
         <section className="container mx-auto grid items-center gap-10 px-4 py-10 md:grid-cols-2 md:py-14">
           <div>
             {/* À retirer le jour de l'ouverture, avec le noindex de index.html et de vercel.json. */}
-            <p className="mb-4 w-fit rounded-full bg-[#1e2a5e] px-4 py-1.5 text-sm font-medium text-white">
+            <p className="forme-etiquette mb-4 w-fit bg-[#1e2a5e] py-1.5 pr-4 text-sm font-medium text-white">
               Version d'essai, sur invitation
             </p>
             <h1 className="font-display text-4xl leading-tight text-balance sm:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight">
@@ -147,8 +145,8 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
               <li key={subject.label}>
                 <Link
                   to={libraryUrlForTag(subject.search)}
-                  style={{ backgroundColor: subject.color }}
-                  className="block rounded-full px-5 py-2.5 font-semibold text-white motion-safe:transition-transform motion-safe:hover:-rotate-2 motion-safe:hover:scale-105"
+                  style={{ '--trou': subject.color } as React.CSSProperties}
+                  className="forme-etiquette block bg-white py-2.5 pr-5 font-semibold text-academic-navy transition-colors hover:bg-[#ffc93c] hover:text-[#1e2a5e]"
                 >
                   {subject.label}
                 </Link>
@@ -165,7 +163,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
               <h2 className="font-display text-2xl text-academic-navy">Les plus consultés</h2>
               <ol className="mt-4 space-y-3">
                 {popular.map((doc) => (
-                  <li key={doc.id} className="flex gap-3 rounded-2xl bg-white p-4">
+                  <li key={doc.id} className="flex gap-3 forme-fiche bg-white p-4">
                     <MemberAvatar id={doc.user_id} name={nameOf(doc.user_id)} />
                     <div className="min-w-0">
                     <Link to={`/document/${doc.id}`} className="font-medium text-academic-navy hover:underline">
@@ -188,7 +186,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
               <h2 className="font-display text-2xl text-academic-navy">Ça discute en ce moment</h2>
               <ul className="mt-4 space-y-3">
                 {conversations.map((conversation) => (
-                  <li key={conversation.id} className="flex gap-3 rounded-2xl bg-white p-4">
+                  <li key={conversation.id} className="flex gap-3 forme-fiche bg-white p-4">
                     <MemberAvatar id={conversation.user_id} name={nameOf(conversation.user_id)} />
                     <div className="min-w-0">
                     <Link
@@ -220,12 +218,16 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
       {!authLoading && !user && (
         <section>
           <h2 className="font-display text-2xl text-academic-navy">Comment ça marche</h2>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
+          <ol className="mt-6 grid gap-6 md:grid-cols-3">
             {STEPS.map((step, index) => (
-              <li key={step.title} className={`rounded-3xl p-6 ${STEP_COLORS[index]}`}>
-                <span className="font-display text-5xl font-bold">{index + 1}</span>
-                <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-1">{step.text}</p>
+              <li key={step.title}>
+                <span className="inline-block rounded-t-lg bg-[#ffc93c] px-5 py-1 font-display text-2xl font-bold text-[#1e2a5e]" style={{ marginLeft: `${index * 2.5}rem` }}>
+                  {index + 1}
+                </span>
+                <div className="rounded-b-lg border-t-4 border-[#ffc93c] bg-white p-6">
+                  <h3 className="text-lg font-semibold text-academic-navy">{step.title}</h3>
+                  <p className="mt-1 text-academic-slate">{step.text}</p>
+                </div>
               </li>
             ))}
           </ol>

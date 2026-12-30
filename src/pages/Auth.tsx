@@ -239,7 +239,7 @@ const Auth = () => {
                 
                 <Button 
                   type="submit" 
-                  className="w-full bg-academic-blue hover:bg-blue-700"
+                  className="w-full"
                   disabled={loading}
                 >
                   {loading ? (
@@ -322,7 +322,7 @@ const Auth = () => {
 
                 <Button 
                   type="submit" 
-                  className="w-full bg-[#c2410c] text-white hover:bg-[#9a3412]"
+                  className="w-full"
                   disabled={loading}
                 >
                   {loading ? (

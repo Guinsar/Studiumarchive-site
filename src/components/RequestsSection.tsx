@@ -84,7 +84,7 @@ export const RequestsSection = () => {
   if (membershipLoading) return <p className="text-academic-slate">Chargement...</p>;
   if (!isApproved) {
     return (
-      <p className="rounded-2xl bg-white p-6 text-academic-slate">
+      <p className="forme-cadre bg-white p-6 text-academic-slate">
         Les demandes s'ouvriront dès qu'un responsable aura validé votre compte.
       </p>
     );
@@ -97,7 +97,7 @@ export const RequestsSection = () => {
           event.preventDefault();
           create.mutate();
         }}
-        className="space-y-4 rounded-3xl bg-[#ffc93c] p-6 text-[#1e2a5e]"
+        className="space-y-4 forme-cadre bg-[#ffc93c] p-6 text-[#1e2a5e]"
       >
         <h2 className="text-3xl leading-tight">Je cherche…</h2>
         <p>{intro}</p>
@@ -129,7 +129,7 @@ export const RequestsSection = () => {
         <Button
           type="submit"
           disabled={create.isPending || title.trim().length < 3}
-          className="w-full rounded-full bg-[#1e2a5e] font-semibold text-white hover:bg-[#be123c]"
+          className="w-full font-semibold"
         >
           Publier ma demande
         </Button>
@@ -147,7 +147,7 @@ export const RequestsSection = () => {
             const open = request.status === 'open';
             const mine = request.user_id === user?.id;
             return (
-              <li key={request.id} className={`flex gap-3 rounded-2xl bg-white p-4 ${open ? '' : 'opacity-75'}`}>
+              <li key={request.id} className={`flex gap-3 forme-cadre bg-white p-4 ${open ? '' : 'opacity-75'}`}>
                 <MemberAvatar id={request.user_id} name={nameOf(request.user_id)} />
                 <div className="min-w-0 flex-1">
                   <h3 className="break-words font-semibold text-academic-navy">{request.title}</h3>
@@ -159,14 +159,14 @@ export const RequestsSection = () => {
                   )}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {open && !mine && (
-                      <Button asChild size="sm" className="rounded-full bg-[#c2410c] text-white hover:bg-[#9a3412]">
+                      <Button asChild size="sm">
                         <Link to={`/?tab=submit&demande=${request.id}`}>
                           <Upload className="mr-2 h-4 w-4" /> J'ai ce travail
                         </Link>
                       </Button>
                     )}
                     {open && mine && (
-                      <Button size="sm" variant="outline" className="rounded-full" disabled={close.isPending} onClick={() => close.mutate(request.id)}>
+                      <Button size="sm" variant="outline" disabled={close.isPending} onClick={() => close.mutate(request.id)}>
                         <Check className="mr-2 h-4 w-4" /> J'ai trouvé
                       </Button>
                     )}

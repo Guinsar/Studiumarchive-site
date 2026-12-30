@@ -64,7 +64,7 @@ export const ThanksButton = ({ documentId, authorId, count, onChanged }: ThanksB
         aria-pressed={thanked}
         disabled={toggle.isPending}
         onClick={() => toggle.mutate()}
-        className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold transition-colors ${
+        className={`inline-flex items-center forme-feuille gap-2 px-5 py-2.5 font-semibold transition-colors ${
           thanked ? 'bg-[#047857] text-white' : 'bg-[#ffc93c] text-[#1e2a5e] hover:bg-[#ffb800]'
         }`}
       >

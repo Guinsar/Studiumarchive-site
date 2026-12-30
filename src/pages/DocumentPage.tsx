@@ -161,7 +161,7 @@ const DocumentPage = () => {
 
         {doc && (
           <article className="space-y-6">
-            <Card className="overflow-hidden border-0 bg-white">
+            <Card className="overflow-hidden rounded-[0.25rem_1.5rem_1.5rem_0.25rem] border-0 bg-white">
               <div className="flex text-white" style={{ backgroundColor: colorFor(doc.id) }}>
                 <span aria-hidden="true" className="ml-4 w-2 shrink-0 bg-[#ffc93c]" />
                 <div className="min-w-0 px-5 py-8 sm:px-8 sm:py-12">
@@ -174,7 +174,23 @@ const DocumentPage = () => {
                   </Link>
                 </div>
               </div>
-              <CardHeader>
+              <CardHeader className="space-y-4">
+                {doc.file_url && (
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <PdfPreview
+                      fileUrl={doc.file_url}
+                      title={doc.title}
+                      trigger={
+                        <Button className="flex-1">
+                          <Eye className="h-4 w-4 mr-2" /> Prévisualiser
+                        </Button>
+                      }
+                    />
+                    <Button onClick={handleDownload} variant="outline" className="flex-1">
+                      <Download className="h-4 w-4 mr-2" /> Télécharger
+                    </Button>
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   {doc.is_verified && <VerifiedBadge />}
                   <FavoriteButton documentId={doc.id} variant="icon" />
@@ -231,23 +247,6 @@ const DocumentPage = () => {
                   averageRating={doc.average_rating || 0}
                   ratingsCount={doc.ratings_count || 0}
                 />
-
-                {doc.file_url && (
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <PdfPreview
-                      fileUrl={doc.file_url}
-                      title={doc.title}
-                      trigger={
-                        <Button className="bg-academic-blue hover:bg-blue-700 text-white flex-1">
-                          <Eye className="h-4 w-4 mr-2" /> Prévisualiser
-                        </Button>
-                      }
-                    />
-                    <Button onClick={handleDownload} variant="outline" className="border-[#c2410c] text-[#c2410c] hover:bg-[#c2410c]/10 dark:border-orange-400 dark:text-orange-400 flex-1">
-                      <Download className="h-4 w-4 mr-2" /> Télécharger
-                    </Button>
-                  </div>
-                )}
               </CardContent>
             </Card>
 
@@ -274,7 +273,7 @@ const DocumentPage = () => {
                 </CardContent>
               </Card>
             ) : (
-              <section className="rounded-2xl bg-[#fff3cf] p-6 text-[#1e2a5e]">
+              <section className="forme-pli bg-[#fff3cf] p-6 text-[#1e2a5e]">
                 <h2 className="text-lg">Avant d'utiliser ce travail</h2>
                 <p className="mt-2">
                   Travail d'étudiant, à utiliser comme aide. Vérifiez les sources et citez-les directement. Si vous

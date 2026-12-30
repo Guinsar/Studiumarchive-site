@@ -5,7 +5,7 @@ import { PageBand } from '@/components/PageBand';
 const CONTACT = 'konanhansguinsar@gmail.com';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-3xl bg-white p-6 sm:p-8">
+  <section className="forme-cadre bg-white p-6 sm:p-8">
     <h2 className="font-display text-2xl text-academic-navy">{title}</h2>
     <div className="mt-3 space-y-3 leading-relaxed text-academic-slate [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">
       {children}

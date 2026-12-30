@@ -223,7 +223,7 @@ export const SubmissionForm = () => {
   return (
     <div className="max-w-4xl mx-auto animate-fade-in">
       {request && (
-        <div className="mb-6 rounded-3xl bg-[#ffc93c] p-6 text-[#1e2a5e]">
+        <div className="mb-6 forme-cadre bg-[#ffc93c] p-6 text-[#1e2a5e]">
           <p className="font-semibold">Vous répondez à cette demande</p>
           <p className="mt-1 break-words font-display text-2xl font-bold">{request.title}</p>
           {request.details && <p className="mt-2 whitespace-pre-wrap break-words">{request.details}</p>}
@@ -395,7 +395,7 @@ export const SubmissionForm = () => {
               </div>
             </div>
 
-            <label className="flex items-start gap-3 rounded-2xl bg-[#fff3cf] p-4 text-[#1e2a5e]">
+            <label className="flex items-start gap-3 forme-fiche bg-[#fff3cf] p-4 text-[#1e2a5e]">
               <input
                 type="checkbox"
                 checked={confirmsAuthorship}
@@ -413,7 +413,7 @@ export const SubmissionForm = () => {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-[#c2410c] hover:bg-[#9a3412] text-white px-8 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                className="px-8 py-3 text-lg font-medium disabled:opacity-50"
               >
                 {isSubmitting ? 'Dépôt en cours...' : 'Déposer le travail'}
               </Button>

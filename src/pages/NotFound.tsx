@@ -17,10 +17,10 @@ const NotFound = () => {
         <p>L'adresse est peut-être incomplète, ou la page a été retirée.</p>
       </PageBand>
       <main className="container mx-auto flex max-w-5xl flex-wrap gap-3 px-4 py-10">
-        <Link to="/" className="rounded-full bg-[#1e2a5e] px-7 py-3 font-semibold text-white hover:bg-[#be123c]">
+        <Link to="/" className="forme-marque bg-[#1e2a5e] py-3 pl-7 font-semibold text-white hover:bg-[#31418a]">
           Retour à l'accueil
         </Link>
-        <Link to="/?tab=library" className="rounded-full bg-white px-7 py-3 font-semibold text-academic-navy hover:bg-blue-50">
+        <Link to="/?tab=library" className="forme-feuille bg-white px-7 py-3 font-semibold text-academic-navy hover:bg-blue-50">
           Voir la bibliothèque
         </Link>
       </main>

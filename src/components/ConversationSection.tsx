@@ -173,7 +173,6 @@ export const ConversationSection = () => {
         </div>
         <Button 
           onClick={() => setShowNewTopicForm(true)}
-          className="bg-academic-blue hover:bg-academic-blue/90"
         >
           <Plus className="w-4 h-4 mr-2" />
           Nouveau sujet
@@ -358,7 +357,6 @@ export const ConversationSection = () => {
                   />
                   <Button 
                     onClick={handleSendMessage}
-                    className="bg-academic-blue hover:bg-academic-blue/90"
                     disabled={!newMessage.trim()}
                   >
                     <Send className="w-4 h-4" />

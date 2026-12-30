@@ -10,11 +10,11 @@ import { ConversationSection } from '@/components/ConversationSection';
 import { MemberGate } from '@/components/MemberGate';
 
 const TABS = [
-  { id: 'library', label: 'Bibliothèque', icon: BookOpen, color: 'bg-[#1d4ed8]' },
-  { id: 'submit', label: 'Déposer un travail', icon: Upload, color: 'bg-[#c2410c]' },
-  { id: 'requests', label: 'Je cherche…', icon: HandHelping, color: 'bg-[#be123c]' },
-  { id: 'search', label: 'Recherche avancée', icon: Search, color: 'bg-[#6d28d9]' },
-  { id: 'conversations', label: 'Conversations', icon: MessageCircle, color: 'bg-[#047857]' },
+  { id: 'library', label: 'Bibliothèque', icon: BookOpen },
+  { id: 'submit', label: 'Déposer un travail', icon: Upload },
+  { id: 'requests', label: 'Je cherche…', icon: HandHelping },
+  { id: 'search', label: 'Recherche avancée', icon: Search },
+  { id: 'conversations', label: 'Conversations', icon: MessageCircle },
 ];
 const LIBRARY_FILTERS = ['search', 'domaine', 'niveau'];
 
@@ -27,18 +27,16 @@ const Index = () => {
 
   const navigation = (
     <nav aria-label="Rubriques" className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:gap-3">
-      {TABS.map(({ id, label, icon: Icon, color }) => (
+      {TABS.map(({ id, label, icon: Icon }) => (
         <Link
           key={id}
           to={`/?tab=${id}`}
           aria-current={activeTab === id ? 'page' : undefined}
-          className={`flex items-center gap-2.5 last:col-span-2 rounded-2xl p-2 pr-3 text-left text-sm font-semibold leading-tight transition-colors sm:text-base md:pr-5 ${
-            activeTab === id ? `${color} text-white` : 'bg-white text-academic-navy hover:bg-blue-50'
+          className={`forme-feuille flex items-center gap-3 px-3 py-3 text-left text-sm font-semibold leading-tight transition-colors last:col-span-2 sm:text-base md:px-5 ${
+            activeTab === id ? 'bg-[#1e2a5e] text-white' : 'bg-white text-academic-navy hover:bg-[#fff3cf] dark:hover:text-[#1e2a5e]'
           }`}
         >
-          <span className={`shrink-0 rounded-xl p-2 text-white ${color}`}>
-            <Icon className="h-5 w-5" />
-          </span>
+          <Icon className={`h-5 w-5 shrink-0 ${activeTab === id ? 'text-[#ffc93c]' : 'text-academic-blue'}`} />
           {label}
         </Link>
       ))}
