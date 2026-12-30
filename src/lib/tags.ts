@@ -1,8 +1,9 @@
-export type TagVariant = 'default' | 'domain' | 'level';
+export type TagVariant = 'default' | 'domain' | 'level' | 'type';
 
 const PARAM: Record<TagVariant, string> = {
   domain: 'domaine',
   level: 'niveau',
+  type: 'type',
   default: 'search',
 };
 

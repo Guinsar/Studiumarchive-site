@@ -23,6 +23,8 @@ import { isPublished } from '@/lib/documentStatus';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ThanksButton } from '@/components/ThanksButton';
 import { ReportDialog } from '@/components/ReportDialog';
+import { apaCitation, bibtexEntry } from '@/lib/citations';
+import { isCitable } from '@/lib/workTypes';
 import { downloadDocument } from '@/lib/documentFiles';
 
 type Document = Database['public']['Tables']['documents']['Row'];
@@ -119,13 +121,8 @@ const DocumentPage = () => {
     };
   }, [doc, authorName]);
 
-  const citationApa = doc
-    ? `${authorName} (${doc.year || 's.d.'}). ${doc.title}. ${doc.institution || 'StudiumArchive'}.`
-    : '';
-
-  const citationBibtex = doc
-    ? `@misc{${doc.id.slice(0, 8)},\n  author = {${authorName}},\n  title = {${doc.title}},\n  year = {${doc.year || ''}},\n  institution = {${doc.institution || ''}},\n  note = {StudiumArchive}\n}`
-    : '';
+  const citationApa = doc ? apaCitation({ ...doc, authorName }) : '';
+  const citationBibtex = doc ? bibtexEntry({ ...doc, authorName }) : '';
 
   const copy = async (text: string, label: string) => {
     await navigator.clipboard.writeText(text);
@@ -214,6 +211,7 @@ const DocumentPage = () => {
                 {doc.description && <p className="text-academic-slate">{doc.description}</p>}
 
                 <div className="flex flex-wrap gap-2">
+                  {doc.work_type && <ClickableTag tag={doc.work_type} variant="type" />}
                   <ClickableTag tag={doc.domain} variant="domain" />
                   <ClickableTag tag={doc.level} variant="level" />
                   {doc.keywords?.map((k) => <ClickableTag key={k} tag={k} />)}
@@ -253,27 +251,37 @@ const DocumentPage = () => {
               </CardContent>
             </Card>
 
-            <Card className="border-0 bg-white">
-              <CardHeader>
-                <h2 className="text-lg text-academic-navy">Citer ce document</h2>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="text-sm font-medium text-academic-navy mb-1">APA</p>
-                  <p className="text-sm text-academic-slate bg-slate-50 rounded p-3">{citationApa}</p>
-                  <Button variant="ghost" size="sm" className="mt-1" onClick={() => copy(citationApa, 'Citation APA')}>
-                    <Copy className="h-4 w-4 mr-2" /> Copier
-                  </Button>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-academic-navy mb-1">BibTeX</p>
-                  <pre className="text-xs text-academic-slate bg-slate-50 rounded p-3 overflow-x-auto whitespace-pre-wrap">{citationBibtex}</pre>
-                  <Button variant="ghost" size="sm" className="mt-1" onClick={() => copy(citationBibtex, 'Entrée BibTeX')}>
-                    <Copy className="h-4 w-4 mr-2" /> Copier
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            {isCitable(doc) ? (
+              <Card className="border-0 bg-white">
+                <CardHeader>
+                  <h2 className="text-lg text-academic-navy">Citer ce document</h2>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <p className="text-sm font-medium text-academic-navy mb-1">APA</p>
+                    <p className="text-sm text-academic-slate bg-slate-50 rounded p-3">{citationApa}</p>
+                    <Button variant="ghost" size="sm" className="mt-1" onClick={() => copy(citationApa, 'Citation APA')}>
+                      <Copy className="h-4 w-4 mr-2" /> Copier
+                    </Button>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-academic-navy mb-1">BibTeX</p>
+                    <pre className="text-xs text-academic-slate bg-slate-50 rounded p-3 overflow-x-auto whitespace-pre-wrap">{citationBibtex}</pre>
+                    <Button variant="ghost" size="sm" className="mt-1" onClick={() => copy(citationBibtex, 'Entrée BibTeX')}>
+                      <Copy className="h-4 w-4 mr-2" /> Copier
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <section className="rounded-2xl bg-[#fff3cf] p-6 text-[#1e2a5e]">
+                <h2 className="text-lg">Avant d'utiliser ce travail</h2>
+                <p className="mt-2">
+                  Travail d'étudiant, à utiliser comme aide. Vérifiez les sources et citez-les directement. Si vous
+                  reprenez une idée ou un passage, mentionnez l'auteur.
+                </p>
+              </section>
+            )}
 
             <Card className="border-0 bg-white">
               <CardHeader>

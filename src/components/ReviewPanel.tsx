@@ -4,6 +4,7 @@ import { Check, Eye, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { WorkTypeSelect } from '@/components/WorkTypeSelect';
 import { PdfPreview } from '@/components/PdfPreview';
 import { toast } from '@/hooks/use-toast';
 import { useMemberNames } from '@/hooks/useMemberNames';
@@ -59,6 +60,13 @@ export const ReviewPanel = ({ documents, onReviewed }: ReviewPanelProps) => {
               </p>
               {doc.description && <p className="text-sm text-academic-slate mt-2 line-clamp-3">{doc.description}</p>}
             </div>
+
+            <WorkTypeSelect
+              documentId={doc.id}
+              title={doc.title}
+              value={doc.work_type}
+              onChanged={(work_type) => onReviewed(doc.id, { work_type })}
+            />
 
             {rejecting === doc.id ? (
               <div className="space-y-2">

@@ -64,6 +64,13 @@
       "when": 1798626900000,
       "tag": "0008_requests_weekly_question_thanks",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798631400000,
+      "tag": "0009_work_type_and_citations",
+      "breakpoints": true
     }
   ]
 }

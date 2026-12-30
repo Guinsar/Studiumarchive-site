@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { libraryUrlForTag, type TagVariant } from '@/lib/tags';
+import { workTypeLabel } from '@/lib/workTypes';
 import { cn } from '@/lib/utils';
 
 interface ClickableTagProps {
@@ -23,6 +24,7 @@ export const ClickableTag = ({ tag, onClick, variant = 'default', className }: C
     default: 'border-slate-300 text-slate-600 hover:bg-slate-100 hover:border-slate-400',
     domain: 'bg-academic-blue/10 text-academic-blue hover:bg-academic-blue/20 border-transparent',
     level: 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 border-transparent',
+    type: 'bg-[#ffc93c] text-[#1e2a5e] hover:bg-[#ffd666] border-transparent',
   };
 
   return (
@@ -35,7 +37,7 @@ export const ClickableTag = ({ tag, onClick, variant = 'default', className }: C
         className
       )}
     >
-      {tag}
+      {variant === 'type' ? workTypeLabel(tag) : tag}
     </Badge>
   );
 };

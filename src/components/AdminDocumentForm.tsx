@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Constants } from '@/integrations/supabase/types';
+import { WORK_TYPES, workTypeLabel } from '@/lib/workTypes';
 import type { Database } from '@/integrations/supabase/types';
 
 type DomainType = Database['public']['Enums']['domain_type'];
@@ -31,6 +32,7 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
     description: '',
     domain: '' as DomainType | '',
     level: '' as LevelType | '',
+    workType: '',
     institution: '',
     year: new Date().getFullYear().toString(),
     keywords: '',
@@ -59,19 +61,22 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
       }
 
       // Insert document
-      const { error } = await supabase
-        .from('documents')
-        .insert({
-          title: formData.title,
-          description: formData.description,
-          domain: formData.domain as DomainType,
-          level: formData.level as LevelType,
-          institution: formData.institution || null,
-          year: parseInt(formData.year) || null,
-          keywords: formData.keywords ? formData.keywords.split(',').map(k => k.trim()) : null,
-          file_url: fileUrl,
-          user_id: user.id,
-        });
+      const record = {
+        title: formData.title,
+        description: formData.description,
+        domain: formData.domain as DomainType,
+        level: formData.level as LevelType,
+        institution: formData.institution || null,
+        year: parseInt(formData.year) || null,
+        keywords: formData.keywords ? formData.keywords.split(',').map(k => k.trim()) : null,
+        file_url: fileUrl,
+        user_id: user.id,
+      };
+      let { error } = await supabase.from('documents').insert({ ...record, work_type: formData.workType || null });
+      // Base pas encore mise à jour : l'ajout passe quand même, sans le type.
+      if (error?.code === 'PGRST204' && error.message.includes('work_type')) {
+        ({ error } = await supabase.from('documents').insert(record));
+      }
 
       if (error) throw error;
 
@@ -85,6 +90,7 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
         description: '',
         domain: '',
         level: '',
+        workType: '',
         institution: '',
         year: new Date().getFullYear().toString(),
         keywords: '',
@@ -142,6 +148,20 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
               placeholder="Description du document"
               rows={3}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="official-type">Type de travail</Label>
+            <Select value={formData.workType} onValueChange={(value) => setFormData(prev => ({ ...prev, workType: value }))}>
+              <SelectTrigger id="official-type">
+                <SelectValue placeholder="À préciser" />
+              </SelectTrigger>
+              <SelectContent>
+                {WORK_TYPES.map((type) => (
+                  <SelectItem key={type} value={type}>{workTypeLabel(type)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="grid grid-cols-2 gap-4">

@@ -446,6 +446,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
           views_count: number | null
+          work_type: string | null
           year: number | null
         }
         ComputedFields: never
@@ -474,6 +475,7 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
           views_count?: number | null
+          work_type?: string | null
           year?: number | null
         }
         Update: {
@@ -501,6 +503,7 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
           views_count?: number | null
+          work_type?: string | null
           year?: number | null
         }
         Relationships: [
@@ -858,6 +861,10 @@ export type Database = {
       }
       set_document_verification: {
         Args: { _document_id: string; _verified: boolean }
+        Returns: undefined
+      }
+      set_document_work_type: {
+        Args: { _document_id: string; _work_type: string }
         Returns: undefined
       }
       set_weekly_question: {

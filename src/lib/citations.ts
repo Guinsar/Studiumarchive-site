@@ -5,15 +5,19 @@ export interface CitableDocument {
   institution?: string | null;
   domain?: string | null;
   level?: string | null;
+  work_type?: string | null;
   description?: string | null;
   authorName?: string;
 }
 
 export const apaCitation = (doc: CitableDocument) =>
-  `${doc.authorName || 'Auteur inconnu'} (${doc.year || 's.d.'}). ${doc.title}. ${doc.institution || 'StudiumArchive'}.`;
+  `${doc.authorName || 'Auteur inconnu'} (${doc.year || 's.d.'}). ${doc.title} [${[doc.work_type || 'Travail', doc.institution].filter(Boolean).join(', ')}]. StudiumArchive.`;
+
+const bibtexKind = (type?: string | null) =>
+  type === 'Thèse' ? 'phdthesis' : type === 'Mémoire' ? 'mastersthesis' : 'misc';
 
 export const bibtexEntry = (doc: CitableDocument) =>
-  `@misc{${doc.id.slice(0, 8)},\n  author = {${doc.authorName || 'Auteur inconnu'}},\n  title = {${doc.title}},\n  year = {${doc.year || ''}},\n  institution = {${doc.institution || ''}},\n  note = {StudiumArchive}\n}`;
+  `@${bibtexKind(doc.work_type)}{${doc.id.slice(0, 8)},\n  author = {${doc.authorName || 'Auteur inconnu'}},\n  title = {${doc.title}},\n  year = {${doc.year || ''}},\n  school = {${doc.institution || ''}},\n  note = {StudiumArchive}\n}`;
 
 export const toBibtex = (docs: CitableDocument[]) => docs.map(bibtexEntry).join('\n\n');
 

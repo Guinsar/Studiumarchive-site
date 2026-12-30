@@ -1,6 +1,7 @@
 import { AuthorLink } from '@/components/AuthorLink';
 import { useMemberNames } from '@/hooks/useMemberNames';
 import { isPublished } from '@/lib/documentStatus';
+import { WORK_TYPES, workTypeLabel } from '@/lib/workTypes';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,7 +40,8 @@ export const DocumentLibrary = () => {
   const searchQuery = searchParams.get('search') || '';
   const selectedDomain = searchParams.get('domaine') || 'all';
   const selectedLevel = searchParams.get('niveau') || 'all';
-  const hasFilters = !!searchQuery || selectedDomain !== 'all' || selectedLevel !== 'all';
+  const selectedType = searchParams.get('type') || 'all';
+  const hasFilters = !!searchQuery || selectedType !== 'all' || selectedDomain !== 'all' || selectedLevel !== 'all';
 
   const setFilter = (name: string, value: string) => {
     setSearchParams((previous) => {
@@ -82,7 +84,8 @@ export const DocumentLibrary = () => {
       doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doc.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doc.keywords?.some(k => k.toLowerCase().includes(searchQuery.toLowerCase()));
-    return domainMatch && levelMatch && searchMatch;
+    const typeMatch = selectedType === 'all' || doc.work_type === selectedType;
+    return typeMatch && domainMatch && levelMatch && searchMatch;
   });
 
   const sortedDocuments = [...filteredDocuments].sort((a, b) => {
@@ -155,8 +158,22 @@ export const DocumentLibrary = () => {
         </div>
       )}
       
-      <div className="flex flex-col sm:flex-row gap-4 mb-8">
-        <div className="flex-1">
+      <div className="grid gap-4 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <Select value={selectedType} onValueChange={(value) => setFilter('type', value)}>
+            <SelectTrigger aria-label="Type de travail" className="border-slate-300">
+              <SelectValue placeholder="Filtrer par type" />
+            </SelectTrigger>
+            <SelectContent className="bg-white">
+              <SelectItem value="all">Tous les types</SelectItem>
+              {WORK_TYPES.map((type) => (
+                <SelectItem key={type} value={type}>{workTypeLabel(type)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
           <Select value={selectedDomain} onValueChange={(value) => setFilter('domaine', value)}>
             <SelectTrigger className="border-slate-300">
               <SelectValue placeholder="Filtrer par domaine" />
@@ -170,7 +187,7 @@ export const DocumentLibrary = () => {
           </Select>
         </div>
 
-        <div className="flex-1">
+        <div>
           <Select value={selectedLevel} onValueChange={(value) => setFilter('niveau', value)}>
             <SelectTrigger className="border-slate-300">
               <SelectValue placeholder="Filtrer par niveau" />
@@ -186,7 +203,7 @@ export const DocumentLibrary = () => {
           </Select>
         </div>
         
-        <div className="flex-1">
+        <div>
           <Select value={sortBy} onValueChange={setSortBy}>
             <SelectTrigger className="border-slate-300">
               <SelectValue placeholder="Trier par" />
@@ -206,6 +223,7 @@ export const DocumentLibrary = () => {
           <span>
             {sortedDocuments.length} résultat{sortedDocuments.length > 1 ? 's' : ''}
             {searchQuery && ` pour « ${searchQuery} »`}
+            {selectedType !== 'all' && ` · ${workTypeLabel(selectedType)}`}
             {selectedDomain !== 'all' && ` · ${selectedDomain}`}
             {selectedLevel !== 'all' && ` · ${selectedLevel}`}
           </span>
@@ -256,6 +274,7 @@ export const DocumentLibrary = () => {
                   )}
 
                   <div className="flex flex-wrap gap-2 mb-4">
+                    {doc.work_type && <ClickableTag tag={doc.work_type} variant="type" />}
                     <ClickableTag 
                       tag={doc.domain} 
                       variant="domain" 

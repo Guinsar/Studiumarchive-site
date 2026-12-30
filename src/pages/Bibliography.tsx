@@ -1,5 +1,6 @@
 import { PageBand } from '@/components/PageBand';
 import { isPublished } from '@/lib/documentStatus';
+import { isCitable, workTypeLabel } from '@/lib/workTypes';
 import { useEffect, useMemo, useState } from 'react';
 import { Header } from '@/components/Header';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,7 @@ const Bibliography = () => {
     document.title = 'Exporter une bibliographie | StudiumArchive';
     const load = async () => {
       const { data } = await supabase.from('documents').select('*').order('title');
-      const docs = (data || []).filter(isPublished);
+      const docs = (data || []).filter((doc) => isPublished(doc) && isCitable(doc));
       setDocuments(docs);
       const ids = [...new Set(docs.map((d) => d.user_id))];
       if (ids.length) {
@@ -51,6 +52,7 @@ const Bibliography = () => {
           institution: d.institution,
           domain: d.domain,
           level: d.level,
+          work_type: d.work_type,
           authorName: authors[d.user_id],
         })),
     [documents, selected, authors],
@@ -75,7 +77,7 @@ const Bibliography = () => {
     <div className="min-h-screen bg-page">
       <Header />
       <PageBand title="Exporter une bibliographie" width="max-w-4xl">
-        <p>Cochez des documents, puis exportez leurs références en BibTeX, CSV ou PDF.</p>
+        <p>Cochez des mémoires ou des thèses, puis exportez leurs références en BibTeX, CSV ou PDF.</p>
       </PageBand>
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
@@ -108,6 +110,12 @@ const Bibliography = () => {
 
         {loading && <p className="text-academic-slate">Chargement...</p>}
 
+        {!loading && filtered.length === 0 && (
+          <p className="text-academic-slate">
+            Aucun mémoire ni aucune thèse ici. Les autres travaux servent d'aide, mais ne se citent pas comme source.
+          </p>
+        )}
+
         <div className="space-y-2">
           {filtered.map((doc) => (
             <Card key={doc.id} className="border-0 bg-white">
@@ -124,7 +132,7 @@ const Bibliography = () => {
                     {doc.is_verified && <VerifiedBadge />}
                   </span>
                   <span className="block text-sm text-academic-slate">
-                    {authors[doc.user_id] || 'Auteur inconnu'} · {doc.year || 's.d.'} · {doc.domain} · {doc.level}
+                    {authors[doc.user_id] || 'Auteur inconnu'} · {doc.year || 's.d.'} · {doc.domain} · {workTypeLabel(doc.work_type ?? '')}
                   </span>
                 </label>
               </CardContent>

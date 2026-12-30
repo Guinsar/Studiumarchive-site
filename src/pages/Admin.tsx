@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUserRole } from '@/hooks/useUserRole';
 import { toast } from '@/hooks/use-toast';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { WorkTypeSelect } from '@/components/WorkTypeSelect';
 import { ReviewPanel } from '@/components/ReviewPanel';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ReportsPanel } from '@/components/ReportsPanel';
@@ -244,7 +245,14 @@ const Admin = () => {
                       {doc.domain} · {doc.level} · {doc.institution || 'Sans établissement'}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                    <WorkTypeSelect
+                      documentId={doc.id}
+                      title={doc.title}
+                      value={doc.work_type}
+                      onChanged={(work_type) =>
+                        setDocuments((prev) => prev.map((d) => (d.id === doc.id ? { ...d, work_type } : d)))}
+                    />
                     <DocumentStatusBadge status={doc.status} />
                     {doc.is_verified && <VerifiedBadge />}
                     <Button size="sm" variant={doc.is_verified ? 'outline' : 'default'} onClick={() => toggleVerified(doc)}>

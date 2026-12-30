@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useMembershipStatus } from '@/hooks/useMembershipStatus';
+import { WORK_TYPES, workTypeLabel } from '@/lib/workTypes';
 import { describeSubmissionError, preparePdf } from '@/lib/submission';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -26,6 +27,7 @@ export const SubmissionForm = () => {
     year: '',
     domain: '' as DomainType | '',
     level: '' as LevelType | '',
+    workType: '',
     description: '',
     keywords: '',
     file: null as File | null
@@ -66,10 +68,10 @@ export const SubmissionForm = () => {
       return;
     }
 
-    if (!formData.domain || !formData.level) {
+    if (!formData.domain || !formData.level || !formData.workType) {
       toast({
         title: "Informations manquantes",
-        description: "Sélectionnez un domaine et un niveau d'études.",
+        description: "Sélectionnez un type de travail, un domaine et un niveau d'études.",
         variant: "destructive",
       });
       return;
@@ -106,20 +108,23 @@ export const SubmissionForm = () => {
         .filter(k => k.length > 0);
 
       // Insert document record
-      const { error } = await supabase
-        .from('documents')
-        .insert({
-          title: formData.title,
-          institution: formData.institution || null,
-          year: formData.year ? parseInt(formData.year) : null,
-          domain: formData.domain as DomainType,
-          level: formData.level as LevelType,
-          description: formData.description || null,
-          keywords: keywordsArray,
-          user_id: user.id,
-          file_url: fileName,
-          ...(request ? { request_id: request.id } : {}),
-        });
+      const record = {
+        title: formData.title,
+        institution: formData.institution || null,
+        year: formData.year ? parseInt(formData.year) : null,
+        domain: formData.domain as DomainType,
+        level: formData.level as LevelType,
+        description: formData.description || null,
+        keywords: keywordsArray,
+        user_id: user.id,
+        file_url: fileName,
+        ...(request ? { request_id: request.id } : {}),
+      };
+      let { error } = await supabase.from('documents').insert({ ...record, work_type: formData.workType });
+      // Base pas encore mise à jour : le dépôt passe quand même, sans le type.
+      if (error?.code === 'PGRST204' && error.message.includes('work_type')) {
+        ({ error } = await supabase.from('documents').insert(record));
+      }
 
       if (error) {
         // Ne pas laisser dans le stockage un fichier sans fiche.
@@ -145,6 +150,7 @@ export const SubmissionForm = () => {
         year: '',
         domain: '',
         level: '',
+        workType: '',
         description: '',
         keywords: '',
         file: null
@@ -273,6 +279,22 @@ export const SubmissionForm = () => {
                   required
                   className="border-slate-300 focus:border-academic-blue"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="work-type" className="text-academic-navy font-medium">
+                  Type de travail *
+                </Label>
+                <Select value={formData.workType} onValueChange={(value) => setFormData({ ...formData, workType: value })}>
+                  <SelectTrigger id="work-type" className="border-slate-300 focus:border-academic-blue">
+                    <SelectValue placeholder="Dissertation, exposé, mémoire…" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    {WORK_TYPES.map((type) => (
+                      <SelectItem key={type} value={type}>{workTypeLabel(type)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-2">

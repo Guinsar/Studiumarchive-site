@@ -17,7 +17,7 @@ const About = () => {
       <main className="container mx-auto px-4 py-8 max-w-3xl space-y-6">
         <p className="text-academic-slate">
           StudiumArchive rassemble les travaux académiques des étudiants en une bibliographie commune,
-          consultable par les membres validés. Chaque document est classé par domaine, niveau, établissement et année,
+          consultable par les membres validés. Chaque document est classé par type, domaine, niveau, établissement et année,
           puis enrichi par les notes et commentaires de la communauté.
         </p>
 
@@ -30,7 +30,7 @@ const About = () => {
             <p><strong>2. Trouver.</strong> La recherche avancée filtre par domaine, niveau, établissement, année et note.</p>
             <p><strong>3. Évaluer.</strong> La communauté note et commente pour faire ressortir les meilleures références.</p>
             <p><strong>4. Certifier.</strong> Les intervenants habilités certifient les travaux authentiques.</p>
-            <p><strong>5. Citer.</strong> Chaque fiche fournit sa citation APA et BibTeX, exportable en bibliographie.</p>
+            <p><strong>5. Citer.</strong> Les mémoires et les thèses ont une citation APA et BibTeX, exportable en bibliographie. Les autres travaux servent d'aide : vérifiez leurs sources et citez-les directement.</p>
           </CardContent>
         </Card>
 
