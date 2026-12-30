@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ProfilePhoto } from '@/components/ProfilePhoto';
 import { toast } from '@/hooks/use-toast';
 import { Header } from '@/components/Header';
 import { Loader2, FileText, MessageSquare, Star, Save, User } from 'lucide-react';
@@ -166,20 +166,6 @@ export default function Profile() {
     }
   };
 
-  const getInitials = (name: string | null, email: string | null) => {
-    if (name && name.trim()) {
-      const names = name.trim().split(' ');
-      if (names.length >= 2) {
-        return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
-      }
-      return names[0].substring(0, 2).toUpperCase();
-    }
-    if (email) {
-      return email.substring(0, 2).toUpperCase();
-    }
-    return 'U';
-  };
-
   if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-page">
@@ -204,13 +190,8 @@ export default function Profile() {
             <CardHeader>
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex items-center space-x-4">
-                  <Avatar className="h-20 w-20">
-                    <AvatarImage src={profile.avatar_url} />
-                    <AvatarFallback className="bg-academic-blue text-white text-2xl">
-                      {getInitials(profile.full_name, profile.email)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
+                  <ProfilePhoto userId={user.id} name={profile.full_name || profile.email || '?'} />
+                  <div className="min-w-0 break-words">
                     <CardTitle className="text-2xl">{profile.full_name || 'Sans nom'}</CardTitle>
                     <CardDescription>{profile.email}</CardDescription>
                     {profile.institution && (

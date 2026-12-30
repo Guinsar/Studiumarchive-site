@@ -71,10 +71,12 @@ const AuthorProfile = () => {
         {loading && <p className="text-academic-slate">Chargement du profil...</p>}
 
         {!loading && !profile && (
-          <div className="text-center py-16">
-            <h1 className="text-2xl text-academic-navy mb-2">Auteur introuvable</h1>
-            <p className="text-academic-slate">Ce profil n'existe pas.</p>
-          </div>
+          <MemberGate>
+            <div className="text-center py-16">
+              <h1 className="text-2xl text-academic-navy mb-2">Auteur introuvable</h1>
+              <p className="text-academic-slate">Ce profil n'existe pas.</p>
+            </div>
+          </MemberGate>
         )}
 
         {profile && (
