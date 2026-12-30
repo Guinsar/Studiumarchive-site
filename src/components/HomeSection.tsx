@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Heart, MessageCircle, ShieldCheck } from 'lucide-react';
 import { BookPile, type PileBook } from '@/components/BookPile';
+import { MemberAvatar } from '@/components/MemberAvatar';
 import { useAuth } from '@/hooks/useAuth';
 import { useMemberNames } from '@/hooks/useMemberNames';
 import { useMembershipStatus } from '@/hooks/useMembershipStatus';
+import { libraryUrlForTag } from '@/lib/tags';
 import { supabase } from '@/integrations/supabase/client';
 
 // Affichée aux visiteurs et tant que rien n'est publié : des genres de travaux, jamais de faux documents.
@@ -12,15 +14,29 @@ const KINDS: PileBook[] = ['Mémoires', 'Exposés', 'Dissertations', "Commentair
   (title) => ({ key: title, title, to: '' }),
 );
 
+const SUBJECTS = [
+  { label: 'Droit administratif', search: 'administrati', color: '#1d4ed8' },
+  { label: 'Droit constitutionnel', search: 'constitution', color: '#be123c' },
+  { label: 'Droit pénal', search: 'pénal', color: '#6d28d9' },
+  { label: 'Droit civil', search: 'civil', color: '#047857' },
+  { label: 'Droit fiscal', search: 'fiscal', color: '#c2410c' },
+  { label: 'Droit des affaires', search: 'affaires', color: '#0f766e' },
+  { label: 'OHADA', search: 'ohada', color: '#9d174d' },
+  { label: 'Droit international', search: 'international', color: '#1e2a5e' },
+];
+
+const STEP_COLORS = ['bg-[#ffc93c] text-[#1e2a5e]', 'bg-[#047857] text-white', 'bg-[#be123c] text-white'];
+
 const STEPS = [
   { title: 'Créez votre compte', text: "Un responsable du site vérifie qui vous êtes, puis ouvre l'accès." },
   { title: 'Lisez et échangez', text: 'Cherchez un travail, notez-le, posez une question dans les conversations.' },
   { title: 'Déposez le vôtre', text: "Votre PDF est relu avant d'être publié. Vous pouvez le modifier ou le retirer." },
 ];
 
-const primary = 'rounded-lg bg-academic-blue px-6 py-3 text-center font-medium text-white hover:bg-blue-700 transition-colors dark:text-slate-900 dark:hover:text-white';
+const primary =
+  'rounded-full bg-[#1e2a5e] px-7 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#be123c]';
 const secondary =
-  'rounded-lg border border-academic-blue px-6 py-3 text-center font-medium text-academic-blue hover:bg-blue-50 transition-colors';
+  'rounded-full border-2 border-[#1e2a5e] px-7 py-3 text-center font-semibold text-[#1e2a5e] transition-colors hover:bg-[#1e2a5e] hover:text-white';
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
 
@@ -64,16 +80,16 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
     : KINDS.map((kind) => ({ ...kind, to: user ? '/?tab=submit' : '/auth' }));
 
   return (
-    <div className="space-y-14">
-      <section className="grid items-center gap-10 pt-4 md:grid-cols-2 md:pt-10">
-        <div>
-          <h1 className="font-display text-4xl font-semibold leading-tight text-academic-navy text-balance sm:text-5xl sm:leading-tight">
-            Les travaux de droit méritent mieux qu'un tiroir
-          </h1>
-          <p className="mt-5 max-w-prose text-lg leading-relaxed text-academic-slate">
-            Mémoires, exposés, dissertations : StudiumArchive rassemble ce que les étudiants en droit ont écrit, pour
-            que les suivants puissent le lire, le citer et en discuter.
-          </p>
+    <div>
+      <div className="bg-[#ffc93c] text-[#1e2a5e]">
+        <section className="container mx-auto grid items-center gap-10 px-4 py-10 md:grid-cols-2 md:py-14">
+          <div>
+            <h1 className="font-display text-4xl font-bold leading-tight text-balance sm:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight">
+              Votre mémoire mérite mieux qu'un tiroir
+            </h1>
+            <p className="mt-5 max-w-prose text-lg leading-relaxed">
+              Partagez vos travaux de droit, lisez ceux des autres et trouvez de quoi nourrir votre prochain sujet.
+            </p>
           {!authLoading && (
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link to={user ? '/?tab=submit' : '/auth'} className={primary}>
@@ -86,13 +102,17 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
           )}
         </div>
         <div className="min-w-0">
-          {recent.length > 0 && <h2 className="mb-3 font-semibold text-academic-navy">Derniers travaux publiés</h2>}
-          {data && recent.length === 0 && (
-            <p className="mb-3 text-academic-slate">Aucun travail publié pour l'instant. Déposez le premier.</p>
-          )}
           <BookPile books={books} />
+          {recent.length > 0 && <h2 className="mt-3 font-semibold">Derniers travaux publiés</h2>}
+          {data && recent.length === 0 && (
+            <p className="mt-3 font-semibold">La pile est vide pour l'instant. À vous de poser le premier !</p>
+          )}
         </div>
-      </section>
+        </section>
+        <div aria-hidden="true" className="h-12 bg-[url('/motif.svg')] bg-[length:96px_48px]" />
+      </div>
+
+      <div className="container mx-auto space-y-14 px-4 py-12">
 
       {user && navigation}
 
@@ -106,14 +126,35 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
         </div>
       )}
 
+      {user && isApproved && (
+        <section>
+          <h2 className="font-display text-2xl font-bold text-academic-navy">Quelle matière vous donne du fil à retordre ?</h2>
+          <ul className="mt-5 flex flex-wrap gap-3">
+            {SUBJECTS.map((subject) => (
+              <li key={subject.label}>
+                <Link
+                  to={libraryUrlForTag(subject.search)}
+                  style={{ backgroundColor: subject.color }}
+                  className="block rounded-full px-5 py-2.5 font-semibold text-white motion-safe:transition-transform motion-safe:hover:-rotate-2 motion-safe:hover:scale-105"
+                >
+                  {subject.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {(popular.length > 0 || conversations.length > 0) && (
         <div className="grid gap-12 md:grid-cols-2">
           {popular.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl font-semibold text-academic-navy">Les plus consultés</h2>
-              <ol className="mt-4 divide-y divide-border border-y">
+              <h2 className="font-display text-2xl font-bold text-academic-navy">Les plus consultés</h2>
+              <ol className="mt-4 space-y-3">
                 {popular.map((doc) => (
-                  <li key={doc.id} className="py-3">
+                  <li key={doc.id} className="flex gap-3 rounded-2xl bg-white p-4">
+                    <MemberAvatar id={doc.user_id} name={nameOf(doc.user_id)} />
+                    <div className="min-w-0">
                     <Link to={`/document/${doc.id}`} className="font-medium text-academic-navy hover:underline">
                       {doc.title}
                     </Link>
@@ -123,6 +164,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
                         <Eye className="h-4 w-4" /> {plural(doc.views_count ?? 0, 'lecture')}
                       </span>
                     </p>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -130,10 +172,12 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
           )}
           {conversations.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl font-semibold text-academic-navy">Discussions en cours</h2>
-              <ul className="mt-4 divide-y divide-border border-y">
+              <h2 className="font-display text-2xl font-bold text-academic-navy">Ça discute en ce moment</h2>
+              <ul className="mt-4 space-y-3">
                 {conversations.map((conversation) => (
-                  <li key={conversation.id} className="py-3">
+                  <li key={conversation.id} className="flex gap-3 rounded-2xl bg-white p-4">
+                    <MemberAvatar id={conversation.user_id} name={nameOf(conversation.user_id)} />
+                    <div className="min-w-0">
                     <Link
                       to={`/?tab=conversations&conversation=${conversation.id}`}
                       className="font-medium text-academic-navy hover:underline"
@@ -151,6 +195,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
                         </span>
                       )}
                     </p>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -161,17 +206,19 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
 
       {!authLoading && !user && (
         <section>
-          <h2 className="font-display text-2xl font-semibold text-academic-navy">Comment ça marche</h2>
-          <ol className="mt-6 grid gap-8 md:grid-cols-3">
+          <h2 className="font-display text-2xl font-bold text-academic-navy">Comment ça marche</h2>
+          <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="border-t-4 border-academic-gold pt-4">
-                <h3 className="font-semibold text-academic-navy">{index + 1}. {step.title}</h3>
-                <p className="mt-2 text-academic-slate">{step.text}</p>
+              <li key={step.title} className={`rounded-3xl p-6 ${STEP_COLORS[index]}`}>
+                <span className="font-display text-5xl font-bold">{index + 1}</span>
+                <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
+                <p className="mt-1">{step.text}</p>
               </li>
             ))}
           </ol>
         </section>
       )}
+      </div>
     </div>
   );
 };

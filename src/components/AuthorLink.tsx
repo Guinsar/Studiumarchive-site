@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { PenLine } from 'lucide-react';
+import { MemberAvatar } from '@/components/MemberAvatar';
 
 export const AuthorLink = ({ id, name }: { id: string; name: string }) => (
-  <Link to={`/auteur/${id}`} className="flex items-center gap-1 font-medium text-academic-blue hover:underline">
-    <PenLine className="h-4 w-4 shrink-0" />
+  <Link to={`/auteur/${id}`} className="flex items-center gap-2 font-medium text-academic-blue hover:underline">
+    <MemberAvatar id={id} name={name} className="h-6 w-6 text-[10px]" />
     {name}
   </Link>
 );

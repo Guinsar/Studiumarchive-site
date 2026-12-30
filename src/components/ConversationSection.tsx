@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, MessageCircle, Send, Plus, Search, User, Clock, Heart } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Send, Plus, Search, Clock, Heart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { MemberAvatar } from './MemberAvatar';
 import { LikeButton } from './LikeButton';
 import { NewConversationDialog } from './NewConversationDialog';
 import { useMemberNames } from '@/hooks/useMemberNames';
@@ -151,9 +152,9 @@ export const ConversationSection = () => {
       {/* En-tête de la section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-academic-navy mb-2">Conversations académiques</h2>
+          <h2 className="text-3xl font-bold text-academic-navy mb-2">Conversations</h2>
           <p className="text-academic-slate">
-            Participez aux discussions, partagez vos idées et collaborez avec la communauté étudiante
+            Une question, un doute sur un arrêt, un sujet à débattre ? Lancez-vous.
           </p>
         </div>
         <Button 
@@ -301,9 +302,7 @@ export const ConversationSection = () => {
                   <div key={message.id} className="space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-academic-blue/10 rounded-full flex items-center justify-center">
-                          <User className="w-4 h-4 text-academic-blue" />
-                        </div>
+                        <MemberAvatar id={message.user_id} name={nameOf(message.user_id)} className="h-8 w-8 text-xs" />
                         <span className="text-sm text-academic-slate">
                           <strong className="font-medium text-academic-navy">{nameOf(message.user_id)}</strong>
                           {' · '}
