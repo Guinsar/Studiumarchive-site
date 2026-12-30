@@ -13,6 +13,8 @@ import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Constants, type Database } from '@/integrations/supabase/types';
 import { deleteOwnDocument } from '@/lib/documentFiles';
+import { useMembershipStatus } from '@/hooks/useMembershipStatus';
+import { WORK_TYPES, isCitable, workTypeLabel } from '@/lib/workTypes';
 import { describeSubmissionError, preparePdf } from '@/lib/submission';
 
 type Document = Database['public']['Tables']['documents']['Row'];
@@ -28,6 +30,7 @@ const toForm = (doc: Document) => ({
   year: doc.year ? String(doc.year) : '',
   domain: doc.domain,
   level: doc.level,
+  workType: doc.work_type ?? '',
   description: doc.description ?? '',
   keywords: (doc.keywords ?? []).join(', '),
 });
@@ -37,6 +40,7 @@ const selectClass = 'w-full px-3 py-2 border rounded-md bg-background text-sm';
 /** Corriger ou retirer un travail, réservé à son auteur. */
 export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocumentActionsProps) => {
   const [open, setOpen] = useState(false);
+  const { isStaff } = useMembershipStatus();
   const [form, setForm] = useState(() => toForm(doc));
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -62,6 +66,15 @@ export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocume
         newPath = path;
       }
 
+      const typeChanged = !!form.workType && form.workType !== doc.work_type;
+      if (typeChanged) {
+        const { error: typeError } = await supabase.rpc('set_document_work_type', {
+          _document_id: doc.id,
+          _work_type: form.workType,
+        });
+        if (typeError) throw typeError;
+      }
+
       const { error } = await supabase
         .from('documents')
         .update({
@@ -83,7 +96,7 @@ export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocume
       setOpen(false);
       toast({
         title: 'Travail mis à jour',
-        description: newPath || doc.status === 'rejected' ? 'Il repasse en attente de validation.' : undefined,
+        description: !isStaff && (newPath || doc.status === 'rejected' || (typeChanged && isCitable({ work_type: form.workType }))) ? 'Il repasse en attente de validation.' : undefined,
       });
       onChanged();
     } catch (error) {
@@ -148,6 +161,21 @@ export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocume
             <div className="space-y-1"><Label htmlFor="edit-title">Titre *</Label><Input {...field('title')} required /></div>
             <div className="space-y-1"><Label htmlFor="edit-institution">Établissement</Label><Input {...field('institution')} /></div>
             <div className="space-y-1"><Label htmlFor="edit-year">Année</Label><Input {...field('year')} type="number" min="1900" max="2100" /></div>
+            {/* Absent tant que la base ne connaît pas les types. */}
+            {doc.work_type !== undefined && (
+              <div className="space-y-1">
+                <Label htmlFor="edit-workType">Type de travail</Label>
+                <select {...field('workType')} className={selectClass}>
+                  {!doc.work_type && <option value="" disabled>À préciser</option>}
+                  {WORK_TYPES.map((type) => <option key={type} value={type}>{workTypeLabel(type)}</option>)}
+                </select>
+                {!isStaff && form.workType !== doc.work_type && isCitable({ work_type: form.workType }) && (
+                  <p className="text-sm text-muted-foreground">
+                    Un mémoire ou une thèse peut être cité : votre travail sera validé de nouveau avant d'être visible.
+                  </p>
+                )}
+              </div>
+            )}
             <div className="space-y-1">
               <Label htmlFor="edit-domain">Domaine</Label>
               <select {...field('domain')} className={selectClass}>
