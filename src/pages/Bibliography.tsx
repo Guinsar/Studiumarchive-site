@@ -1,3 +1,4 @@
+import { PageBand } from '@/components/PageBand';
 import { isPublished } from '@/lib/documentStatus';
 import { useEffect, useMemo, useState } from 'react';
 import { Header } from '@/components/Header';
@@ -71,14 +72,12 @@ const Bibliography = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-page">
       <Header />
+      <PageBand title="Exporter une bibliographie" width="max-w-4xl">
+        <p>Cochez des documents, puis exportez leurs références en BibTeX, CSV ou PDF.</p>
+      </PageBand>
       <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <h1 className="text-2xl font-bold text-academic-navy mb-1">Exporter une bibliographie</h1>
-        <p className="text-academic-slate mb-6">
-          Sélectionnez des documents puis exportez-les en BibTeX, CSV ou PDF (via l'impression).
-        </p>
-
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
           <Button onClick={() => guard() && downloadText(toBibtex(citable), 'bibliographie.bib', 'application/x-bibtex')}>
             <Download className="h-4 w-4 mr-2" /> BibTeX
@@ -111,7 +110,7 @@ const Bibliography = () => {
 
         <div className="space-y-2">
           {filtered.map((doc) => (
-            <Card key={doc.id} className="border-0 bg-white/90 shadow-sm">
+            <Card key={doc.id} className="border-0 bg-white">
               <CardContent className="p-4 flex items-start gap-3">
                 <Checkbox
                   id={`doc-${doc.id}`}

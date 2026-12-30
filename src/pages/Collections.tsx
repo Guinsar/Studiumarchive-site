@@ -1,3 +1,4 @@
+import { PageBand } from '@/components/PageBand';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Header } from '@/components/Header';
@@ -100,17 +101,16 @@ export default function CollectionsPage() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:bg-background">
+    <div className="min-h-screen bg-page">
       <Header />
+      <PageBand title="Mes collections">
+        <p>Rangez les documents par sujet, pour vous ou pour les partager.</p>
+      </PageBand>
       <main className="container mx-auto px-4 py-8 max-w-5xl">
         <Link to="/dashboard" className="inline-flex items-center gap-2 text-academic-blue mb-6 hover:underline">
           <ArrowLeft className="h-4 w-4" /> Tableau de bord
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-academic-navy">Mes collections</h1>
-            <p className="text-academic-slate">Organisez vos documents dans des listes thématiques partageables.</p>
-          </div>
           <Dialog>
             <DialogTrigger asChild>
               <Button className="bg-academic-blue hover:bg-blue-700 text-white">

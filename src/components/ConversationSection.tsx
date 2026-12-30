@@ -152,7 +152,7 @@ export const ConversationSection = () => {
       {/* En-tête de la section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-academic-navy mb-2">Conversations</h2>
+          <h2 className="text-3xl text-academic-navy mb-2">Conversations</h2>
           <p className="text-academic-slate">
             Une question, un doute sur un arrêt, un sujet à débattre ? Lancez-vous.
           </p>

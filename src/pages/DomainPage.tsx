@@ -1,3 +1,4 @@
+import { PageBand } from '@/components/PageBand';
 import { isPublished } from '@/lib/documentStatus';
 import { useEffect, useState } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
@@ -80,14 +81,12 @@ const DomainPage = () => {
   if (!info) return <Navigate to="/404" replace />;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-page">
       <Header />
-      <main className="container mx-auto px-4 py-10 max-w-4xl">
-        <h1 className="text-3xl font-bold text-academic-navy mb-2">
-          Travaux étudiants en {info.name}
-        </h1>
-        <p className="text-academic-slate mb-6">{info.description}</p>
-
+      <PageBand title={info.name} width="max-w-4xl">
+        <p>{info.description}</p>
+      </PageBand>
+      <main className="container mx-auto px-4 py-8 max-w-4xl">
         <nav className="flex flex-wrap gap-2 mb-8" aria-label="Autres domaines">
           {DOMAINS.filter((d) => d.slug !== info.slug).map((d) => (
             <Link
@@ -113,12 +112,12 @@ const DomainPage = () => {
           if (!docs.length) return null;
           return (
             <section key={level} className="mb-8">
-              <h2 className="text-xl font-semibold text-academic-navy mb-3">
+              <h2 className="text-xl text-academic-navy mb-3">
                 {info.name} — {level} ({docs.length})
               </h2>
               <div className="space-y-3">
                 {docs.map((doc) => (
-                  <Card key={doc.id} className="border-0 bg-white/90 shadow-sm">
+                  <Card key={doc.id} className="border-0 bg-white">
                     <CardContent className="p-4">
                       <Link
                         to={`/document/${doc.id}`}

@@ -182,7 +182,7 @@ export default function Profile() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-page">
         <Header />
         <div className="flex items-center justify-center h-96">
           <Loader2 className="h-8 w-8 animate-spin text-academic-blue" />
@@ -194,7 +194,7 @@ export default function Profile() {
   if (!profile || !user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-page">
       <Header />
       
       <main className="container mx-auto px-4 py-8">

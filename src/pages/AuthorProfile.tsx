@@ -1,3 +1,5 @@
+import { PageBand } from '@/components/PageBand';
+import { MemberAvatar } from '@/components/MemberAvatar';
 import { isPublished } from '@/lib/documentStatus';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -48,8 +50,23 @@ const AuthorProfile = () => {
     : '—';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-page">
       <Header />
+      {profile && (
+        <PageBand
+          title={profile.full_name || 'Auteur anonyme'}
+          width="max-w-4xl"
+          aside={
+            <MemberAvatar
+              id={profile.id!}
+              name={profile.full_name || 'Auteur anonyme'}
+              className="h-20 w-20 text-3xl sm:h-24 sm:w-24"
+            />
+          }
+        >
+          {profile.institution && <p>{profile.institution}</p>}
+        </PageBand>
+      )}
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         {loading && <p className="text-academic-slate">Chargement du profil...</p>}
 
@@ -62,17 +79,8 @@ const AuthorProfile = () => {
 
         {profile && (
           <>
-            <Card className="border-0 bg-white/90 shadow-lg mb-6">
-              <CardHeader>
-                <h1 className="text-2xl font-bold text-academic-navy">{profile.full_name || 'Auteur anonyme'}</h1>
-                {profile.institution && (
-                  <p className="flex items-center gap-1 text-academic-slate text-sm">
-                    <Book className="h-4 w-4" />
-                    {profile.institution}
-                  </p>
-                )}
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <Card className="border-0 bg-white mb-6">
+              <CardContent className="space-y-4 pt-6">
                 {profile.bio && <p className="text-academic-slate">{profile.bio}</p>}
                 <div className="grid grid-cols-3 gap-4">
                   <div className="text-center bg-slate-50 rounded-lg py-3">
@@ -94,7 +102,7 @@ const AuthorProfile = () => {
               </CardContent>
             </Card>
 
-            <h2 className="text-lg font-semibold text-academic-navy mb-3">Travaux publiés</h2>
+            <h2 className="text-lg text-academic-navy mb-3">Travaux publiés</h2>
             <div className="space-y-3">
               {documents.length === 0 && (
                 <MemberGate>
@@ -102,7 +110,7 @@ const AuthorProfile = () => {
                 </MemberGate>
               )}
               {documents.map((doc) => (
-                <Card key={doc.id} className="border-0 bg-white/90 shadow-sm">
+                <Card key={doc.id} className="border-0 bg-white">
                   <CardContent className="p-4 space-y-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       <Link to={`/document/${doc.id}`} className="font-medium text-academic-navy hover:underline">

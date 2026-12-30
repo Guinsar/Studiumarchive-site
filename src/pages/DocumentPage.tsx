@@ -1,3 +1,5 @@
+import { MemberAvatar } from '@/components/MemberAvatar';
+import { colorFor } from '@/lib/colors';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Header } from '@/components/Header';
@@ -139,10 +141,10 @@ const DocumentPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-page">
       <Header />
       <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link to="/" className="inline-flex items-center gap-2 text-academic-blue mb-6 hover:underline">
+        <Link to="/?tab=library" className="inline-flex items-center gap-2 text-academic-blue mb-6 hover:underline">
           <ArrowLeft className="h-4 w-4" /> Retour à la bibliothèque
         </Link>
 
@@ -161,19 +163,28 @@ const DocumentPage = () => {
 
         {doc && (
           <article className="space-y-6">
-            <Card className="border-0 bg-white/90 backdrop-blur-sm shadow-lg">
+            <Card className="overflow-hidden border-0 bg-white">
+              <div className="flex text-white" style={{ backgroundColor: colorFor(doc.id) }}>
+                <span aria-hidden="true" className="ml-4 w-2 shrink-0 bg-[#ffc93c]" />
+                <div className="min-w-0 px-5 py-8 sm:px-8 sm:py-12">
+                  <h1 className="break-words text-2xl leading-snug sm:text-4xl sm:leading-tight">{doc.title}</h1>
+                  <Link to={`/auteur/${doc.user_id}`} className="mt-5 inline-flex items-center gap-3 font-semibold hover:underline">
+                    <span className="rounded-full ring-2 ring-white">
+                      <MemberAvatar id={doc.user_id} name={authorName} />
+                    </span>
+                    {authorName}
+                  </Link>
+                </div>
+              </div>
               <CardHeader>
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                  <h1 className="text-2xl font-semibold text-academic-navy flex items-center gap-2 flex-wrap">{doc.title}{doc.is_verified && <VerifiedBadge />}</h1>
-                  <div className="flex items-center gap-2">
-                    <FavoriteButton documentId={doc.id} variant="icon" />
-                    <AddToCollection documentId={doc.id} variant="icon" />
-                    <SocialShare path={`/document/${doc.id}`} title={doc.title} description={doc.description || ''} />
-                    <ReportDialog documentId={doc.id} variant="icon" />
-                  </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {doc.is_verified && <VerifiedBadge />}
+                  <FavoriteButton documentId={doc.id} variant="icon" />
+                  <AddToCollection documentId={doc.id} variant="icon" />
+                  <SocialShare path={`/document/${doc.id}`} title={doc.title} description={doc.description || ''} />
+                  <ReportDialog documentId={doc.id} variant="icon" />
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-academic-slate">
-                  <Link to={`/auteur/${doc.user_id}`} className="text-academic-blue hover:underline">{authorName}</Link>
                   {doc.institution && (
                     <span className="flex items-center gap-1"><Book className="h-4 w-4" />{doc.institution}</span>
                   )}
@@ -224,7 +235,7 @@ const DocumentPage = () => {
                         </Button>
                       }
                     />
-                    <Button onClick={handleDownload} variant="outline" className="border-academic-gold text-academic-gold hover:bg-academic-gold/10 flex-1">
+                    <Button onClick={handleDownload} variant="outline" className="border-[#c2410c] text-[#c2410c] hover:bg-[#c2410c]/10 dark:border-orange-400 dark:text-orange-400 flex-1">
                       <Download className="h-4 w-4 mr-2" /> Télécharger
                     </Button>
                   </div>
@@ -232,9 +243,9 @@ const DocumentPage = () => {
               </CardContent>
             </Card>
 
-            <Card className="border-0 bg-white/90 backdrop-blur-sm shadow-lg">
+            <Card className="border-0 bg-white">
               <CardHeader>
-                <h2 className="text-lg font-semibold text-academic-navy">Citer ce document</h2>
+                <h2 className="text-lg text-academic-navy">Citer ce document</h2>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
@@ -254,9 +265,9 @@ const DocumentPage = () => {
               </CardContent>
             </Card>
 
-            <Card className="border-0 bg-white/90 backdrop-blur-sm shadow-lg">
+            <Card className="border-0 bg-white">
               <CardHeader>
-                <h2 className="text-lg font-semibold text-academic-navy">Commentaires</h2>
+                <h2 className="text-lg text-academic-navy">Commentaires</h2>
               </CardHeader>
               <CardContent>
                 <DocumentComments documentId={doc.id} />

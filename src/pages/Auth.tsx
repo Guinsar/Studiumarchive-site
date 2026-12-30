@@ -1,5 +1,7 @@
+import { DeskObjects } from '@/components/DeskObjects';
+import { MotifStrip } from '@/components/PageBand';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { GraduationCap, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { z } from 'zod';
 
 const emailSchema = z.string().email("Email invalide");
@@ -171,18 +173,29 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-xl">
+    <div className="grid min-h-screen grid-rows-[auto_1fr] bg-page md:grid-cols-2 md:grid-rows-1">
+      <div className="flex flex-col bg-[#ffc93c] text-[#1e2a5e]">
+        <Link to="/" className="flex items-center gap-3 p-4 font-display text-xl font-semibold md:p-8">
+          <img src="/icons/icon.svg" alt="" className="h-10 w-10 rounded-lg" />
+          StudiumArchive
+        </Link>
+        <div className="hidden flex-1 flex-col justify-center px-8 md:flex lg:px-16">
+          <h1 className="text-4xl leading-tight text-balance lg:text-5xl lg:leading-tight">
+            Entrez, il y a de la place sur l'étagère
+          </h1>
+          <p className="mt-4 max-w-prose text-lg">
+            Une fois votre compte validé, vous pourrez lire, déposer et discuter avec les autres étudiants.
+          </p>
+          <DeskObjects className="mt-12 h-28 self-start" />
+          <div aria-hidden="true" className="h-3 bg-[#1e2a5e]" />
+        </div>
+        <MotifStrip className="h-6 bg-[length:48px_24px] md:mt-12 md:h-12 md:bg-[length:96px_48px]" />
+      </div>
+      <main className="flex items-start justify-center p-4 pt-8 md:items-center">
+      <Card className="w-full max-w-md border-0">
         <CardHeader className="text-center space-y-2">
-          <div className="mx-auto w-12 h-12 bg-academic-blue rounded-full flex items-center justify-center mb-2">
-            <GraduationCap className="h-6 w-6 text-white" />
-          </div>
-          <CardTitle className="text-2xl font-bold text-academic-navy">
-            Plateforme Académique
-          </CardTitle>
-          <CardDescription>
-            Connectez-vous pour accéder à la bibliothèque de travaux
-          </CardDescription>
+          <CardTitle className="font-display text-2xl font-bold text-academic-navy">Content de vous voir</CardTitle>
+          <CardDescription>Connectez-vous, ou créez votre compte en une minute.</CardDescription>
         </CardHeader>
         
         <CardContent>
@@ -199,7 +212,7 @@ const Auth = () => {
                   <Input
                     id="login-email"
                     type="email"
-                    placeholder="votre.email@universite.fr"
+                    placeholder="votre.adresse@gmail.com"
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     required
@@ -249,7 +262,7 @@ const Auth = () => {
                   <Input
                     id="signup-name"
                     type="text"
-                    placeholder="Jean Dupont"
+                    placeholder="Awa Koné"
                     value={signupName}
                     onChange={(e) => setSignupName(e.target.value)}
                     required
@@ -262,7 +275,7 @@ const Auth = () => {
                   <Input
                     id="signup-email"
                     type="email"
-                    placeholder="votre.email@universite.fr"
+                    placeholder="votre.adresse@gmail.com"
                     value={signupEmail}
                     onChange={(e) => setSignupEmail(e.target.value)}
                     required
@@ -288,7 +301,7 @@ const Auth = () => {
                 
                 <Button 
                   type="submit" 
-                  className="w-full bg-academic-gold hover:bg-yellow-600"
+                  className="w-full bg-[#c2410c] text-white hover:bg-[#9a3412]"
                   disabled={loading}
                 >
                   {loading ? (
@@ -305,6 +318,7 @@ const Auth = () => {
           </Tabs>
         </CardContent>
       </Card>
+      </main>
     </div>
   );
 };

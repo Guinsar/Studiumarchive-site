@@ -115,7 +115,7 @@ export const MemberApprovalPanel = () => {
 
   return (
     <div className="space-y-4">
-      <Card className="border-0 bg-white/90 shadow-sm">
+      <Card className="border-0 bg-white">
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2 text-academic-navy font-medium">
             <Users className="h-4 w-4" />
@@ -153,7 +153,7 @@ export const MemberApprovalPanel = () => {
       {members.map((member) => {
         const approved = member.approval?.is_approved ?? false;
         return (
-          <Card key={member.id} className="border-0 bg-white/90 shadow-sm">
+          <Card key={member.id} className="border-0 bg-white">
             <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

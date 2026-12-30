@@ -239,7 +239,7 @@ export const SearchSection = () => {
               <Button
                 onClick={handleSearch}
                 disabled={loading}
-                className="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-blue-600 hover:to-indigo-600 text-white px-8 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 flex-1"
+                className="bg-[#6d28d9] hover:bg-[#5b21b6] text-white px-8 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 flex-1"
               >
                 <Search className="h-5 w-5 mr-2" />
                 {loading ? 'Recherche...' : 'Rechercher'}
@@ -268,12 +268,12 @@ export const SearchSection = () => {
             </div>
           ) : results.length > 0 ? (
             <div className="space-y-6">
-              <h2 className="text-2xl font-bold text-academic-navy">
+              <h2 className="text-2xl text-academic-navy">
                 Résultats de recherche ({results.length})
               </h2>
               <div className="grid gap-6">
                 {results.map((doc) => (
-                  <Card key={doc.id} className="min-w-0 shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 bg-white/90 backdrop-blur-sm">
+                  <Card key={doc.id} className="min-w-0 border-0 bg-white">
                     <CardHeader className="pb-4">
                       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                         <div className="flex-1 min-w-0">
@@ -373,7 +373,7 @@ export const SearchSection = () => {
                                 }
                               }}
                               variant="outline" 
-                              className="border-academic-gold text-academic-gold hover:bg-academic-gold/10 flex-1"
+                              className="border-[#c2410c] text-[#c2410c] hover:bg-[#c2410c]/10 dark:border-orange-400 dark:text-orange-400 flex-1"
                             >
                               <Download className="h-4 w-4 mr-2" />
                               Télécharger

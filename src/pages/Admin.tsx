@@ -1,3 +1,4 @@
+import { PageBand } from '@/components/PageBand';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '@/components/Header';
@@ -177,7 +178,7 @@ const Admin = () => {
 
   if (roleLoading || loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-page">
         <Header />
         <main className="container mx-auto px-4 py-12 text-academic-slate">Chargement...</main>
       </div>
@@ -186,7 +187,7 @@ const Admin = () => {
 
   if (!canModerate) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-page">
         <Header />
         <main className="container mx-auto px-4 py-16 text-center">
           <ShieldAlert className="h-12 w-12 text-academic-slate mx-auto mb-4" />
@@ -198,16 +199,14 @@ const Admin = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-page">
       <Header />
-      <main className="container mx-auto px-4 py-8 max-w-5xl">
-        <h1 className="text-2xl font-bold text-academic-navy mb-1">
-          {isAdmin ? 'Tableau de bord administrateur' : 'Espace intervenant'}
-        </h1>
-        <p className="text-academic-slate mb-6">
-          {documents.length} documents · {documents.filter((d) => d.is_verified).length} certifiés · {duplicates.length} doublons potentiels
+      <PageBand title={isAdmin ? 'Administration' : 'Espace intervenant'}>
+        <p>
+          {documents.length} documents, dont {pending.length} à valider et {documents.filter((d) => d.is_verified).length} certifiés
         </p>
-
+      </PageBand>
+      <main className="container mx-auto px-4 py-8 max-w-5xl">
         <Tabs defaultValue={pending.length ? 'review' : 'documents'}>
           <TabsList className="mb-4 h-auto flex-wrap justify-start">
             <TabsTrigger value="review">À valider ({pending.length})</TabsTrigger>
@@ -235,7 +234,7 @@ const Admin = () => {
               className="bg-white"
             />
             {filtered.map((doc) => (
-              <Card key={doc.id} className="border-0 bg-white/90 shadow-sm">
+              <Card key={doc.id} className="border-0 bg-white">
                 <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
                   <div className="min-w-0">
                     <Link to={`/document/${doc.id}`} className="font-medium text-academic-navy hover:underline">
@@ -266,7 +265,7 @@ const Admin = () => {
           <TabsContent value="duplicates" className="space-y-3">
             {duplicates.length === 0 && <p className="text-academic-slate">Aucun doublon détecté.</p>}
             {duplicates.map((group) => (
-              <Card key={group[0].id} className="border-0 bg-white/90 shadow-sm">
+              <Card key={group[0].id} className="border-0 bg-white">
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-2 text-amber-600">
                     <AlertTriangle className="h-4 w-4" />
@@ -299,7 +298,7 @@ const Admin = () => {
             <TabsContent value="comments" className="space-y-3">
               {comments.length === 0 && <p className="text-academic-slate">Aucun commentaire.</p>}
               {comments.map((c) => (
-                <Card key={c.id} className="border-0 bg-white/90 shadow-sm">
+                <Card key={c.id} className="border-0 bg-white">
                   <CardContent className="p-4 flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm text-academic-slate">{c.content}</p>
@@ -318,7 +317,7 @@ const Admin = () => {
 
           {isAdmin && (
             <TabsContent value="team" className="space-y-4">
-              <Card className="border-0 bg-white/90 shadow-sm">
+              <Card className="border-0 bg-white">
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-2 text-academic-navy font-medium">
                     <UserPlus className="h-4 w-4" />
@@ -353,7 +352,7 @@ const Admin = () => {
 
               {moderators.length === 0 && <p className="text-academic-slate">Aucun rôle attribué pour le moment.</p>}
               {moderators.map((m) => (
-                <Card key={m.id} className="border-0 bg-white/90 shadow-sm">
+                <Card key={m.id} className="border-0 bg-white">
                   <CardContent className="p-4 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium text-academic-navy flex items-center gap-2">

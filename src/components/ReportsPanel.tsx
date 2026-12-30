@@ -68,7 +68,7 @@ export const ReportsPanel = () => {
         Accepter un signalement ne supprime pas le document : la suppression reste une action séparée.
       </p>
       {reports.map((report) => (
-        <Card key={report.id} className="border-0 bg-white/90 shadow-sm">
+        <Card key={report.id} className="border-0 bg-white">
           <CardContent className="p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">

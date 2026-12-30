@@ -107,7 +107,7 @@ export const SubmissionForm = () => {
       }
 
       toast({
-        title: "Travail déposé",
+        title: "Bravo, travail déposé !",
         description: isStaff
           ? "Votre document a été ajouté à la bibliothèque académique."
           : "Il sera visible après validation. Suivez-le dans votre tableau de bord.",
@@ -339,7 +339,7 @@ export const SubmissionForm = () => {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-gradient-to-r from-academic-gold to-yellow-500 hover:from-yellow-500 hover:to-academic-gold text-white px-8 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                className="bg-[#c2410c] hover:bg-[#9a3412] text-white px-8 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
               >
                 {isSubmitting ? 'Dépôt en cours...' : 'Déposer le travail'}
               </Button>

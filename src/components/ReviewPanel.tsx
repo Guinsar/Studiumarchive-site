@@ -49,7 +49,7 @@ export const ReviewPanel = ({ documents, onReviewed }: ReviewPanelProps) => {
   return (
     <div className="space-y-3">
       {documents.map((doc) => (
-        <Card key={doc.id} className="border-0 bg-white/90 shadow-sm">
+        <Card key={doc.id} className="border-0 bg-white">
           <CardContent className="p-4 space-y-3">
             <div>
               <Link to={`/document/${doc.id}`} className="font-medium text-academic-navy hover:underline">{doc.title}</Link>

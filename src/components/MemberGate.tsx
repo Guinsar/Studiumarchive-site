@@ -18,9 +18,9 @@ export const MemberGate = ({
   if (user) return <>{children}</>;
 
   return (
-    <div className="max-w-xl mx-auto text-center py-12 px-6 rounded-xl bg-white/90 shadow-lg">
+    <div className="max-w-xl mx-auto text-center py-12 px-6 rounded-3xl bg-white">
       <Lock className="h-10 w-10 text-academic-blue mx-auto mb-4" />
-      <h2 className="text-xl font-semibold text-academic-navy mb-2">Accès réservé aux membres</h2>
+      <h2 className="text-xl text-academic-navy mb-2">Accès réservé aux membres</h2>
       <p className="text-academic-slate mb-6">{message}</p>
       <Button asChild className="bg-academic-blue hover:bg-blue-700 text-white">
         <Link to="/auth">Se connecter ou s'inscrire</Link>

@@ -217,7 +217,7 @@ export const DocumentLibrary = () => {
 
       <div className="grid gap-6">
         {sortedDocuments.map((doc) => (
-          <Card key={doc.id} className="min-w-0 shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 bg-white/90 backdrop-blur-sm">
+          <Card key={doc.id} className="min-w-0 border-0 bg-white">
             <CardHeader className="pb-4">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                 <div className="flex-1 min-w-0">
@@ -319,7 +319,7 @@ export const DocumentLibrary = () => {
                         }
                       }}
                       variant="outline" 
-                      className="border-academic-gold text-academic-gold hover:bg-academic-gold/10 flex-1"
+                      className="border-[#c2410c] text-[#c2410c] hover:bg-[#c2410c]/10 dark:border-orange-400 dark:text-orange-400 flex-1"
                     >
                       <Download className="h-4 w-4 mr-2" />
                       Télécharger
@@ -349,9 +349,9 @@ export const DocumentLibrary = () => {
       {sortedDocuments.length === 0 && (
         <div className="text-center py-12">
           <Book className="h-16 w-16 text-academic-slate mx-auto mb-4" />
-          <h3 className="text-xl text-academic-navy mb-2">Aucun document trouvé</h3>
+          <h3 className="text-xl text-academic-navy mb-2">Rien sur cette étagère pour l'instant</h3>
           <p className="text-academic-slate">
-            {!isApproved && !hasFilters ? 'Vous n’avez pas encore déposé de document.' : 'Essayez de modifier vos filtres de recherche.'}
+            {!isApproved && !hasFilters ? 'Vous n’avez pas encore déposé de document.' : 'Essayez un autre filtre, ou soyez le premier à déposer un travail sur ce sujet.'}
           </p>
         </div>
       )}

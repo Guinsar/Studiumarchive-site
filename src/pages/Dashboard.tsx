@@ -1,3 +1,4 @@
+import { PageBand } from '@/components/PageBand';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -140,7 +141,7 @@ export default function Dashboard() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-page">
         <Header />
         <div className="flex items-center justify-center h-96">
           <Loader2 className="h-8 w-8 animate-spin text-academic-blue" />
@@ -152,59 +153,60 @@ export default function Dashboard() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-page">
       <Header />
       
+      <PageBand title="Mon tableau de bord" width="max-w-6xl">
+        <p>Vos travaux, vos favoris et vos conversations au même endroit.</p>
+      </PageBand>
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
-          <h1 className="text-3xl font-bold text-academic-navy mb-8">Tableau de bord</h1>
-
           {/* Statistics Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+            <Card className="border-0 bg-[#1d4ed8] text-white">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-blue-100 text-sm">Documents</p>
                     <p className="text-3xl font-bold">{stats.totalDocuments}</p>
                   </div>
-                  <FileText className="h-10 w-10 text-blue-200" />
+                  <FileText className="hidden h-10 w-10 shrink-0 sm:block text-blue-200" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
+            <Card className="border-0 bg-[#047857] text-white">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-green-100 text-sm">Vues totales</p>
                     <p className="text-3xl font-bold">{stats.totalViews}</p>
                   </div>
-                  <Eye className="h-10 w-10 text-green-200" />
+                  <Eye className="hidden h-10 w-10 shrink-0 sm:block text-green-200" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+            <Card className="border-0 bg-[#c2410c] text-white">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-orange-100 text-sm">Téléchargements</p>
                     <p className="text-3xl font-bold">{stats.totalDownloads}</p>
                   </div>
-                  <Download className="h-10 w-10 text-orange-200" />
+                  <Download className="hidden h-10 w-10 shrink-0 sm:block text-orange-200" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-br from-yellow-500 to-yellow-600 text-white">
+            <Card className="border-0 bg-[#6d28d9] text-white">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-yellow-100 text-sm">Note moyenne</p>
+                    <p className="text-violet-100 text-sm">Note moyenne</p>
                     <p className="text-3xl font-bold">{stats.averageRating.toFixed(1)}</p>
                   </div>
-                  <Star className="h-10 w-10 text-yellow-200" />
+                  <Star className="hidden h-10 w-10 shrink-0 sm:block text-violet-200" />
                 </div>
               </CardContent>
             </Card>

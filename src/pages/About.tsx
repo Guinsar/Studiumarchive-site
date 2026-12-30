@@ -1,3 +1,4 @@
+import { PageBand } from '@/components/PageBand';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '@/components/Header';
@@ -10,19 +11,19 @@ const About = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-page">
       <Header />
-      <main className="container mx-auto px-4 py-10 max-w-3xl space-y-6">
-        <h1 className="text-3xl font-bold text-academic-navy">À propos de StudiumArchive</h1>
+      <PageBand title="À propos de StudiumArchive" width="max-w-3xl" />
+      <main className="container mx-auto px-4 py-8 max-w-3xl space-y-6">
         <p className="text-academic-slate">
           StudiumArchive rassemble les travaux académiques des étudiants en une bibliographie commune,
           consultable par les membres validés. Chaque document est classé par domaine, niveau, établissement et année,
           puis enrichi par les notes et commentaires de la communauté.
         </p>
 
-        <Card className="border-0 bg-white/90 shadow-lg">
+        <Card className="border-0 bg-white">
           <CardHeader>
-            <h2 className="text-xl font-semibold text-academic-navy">Comment ça marche</h2>
+            <h2 className="text-xl text-academic-navy">Comment ça marche</h2>
           </CardHeader>
           <CardContent className="space-y-3 text-academic-slate">
             <p><strong>1. Déposer.</strong> Chaque étudiant partage son travail en PDF avec ses informations.</p>
@@ -33,9 +34,9 @@ const About = () => {
           </CardContent>
         </Card>
 
-        <Card className="border-0 bg-white/90 shadow-lg">
+        <Card className="border-0 bg-white">
           <CardHeader>
-            <h2 className="text-xl font-semibold text-academic-navy">Les domaines couverts</h2>
+            <h2 className="text-xl text-academic-navy">Les domaines couverts</h2>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {DOMAINS.map((d) => (

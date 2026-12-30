@@ -84,7 +84,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
       <div className="bg-[#ffc93c] text-[#1e2a5e]">
         <section className="container mx-auto grid items-center gap-10 px-4 py-10 md:grid-cols-2 md:py-14">
           <div>
-            <h1 className="font-display text-4xl font-bold leading-tight text-balance sm:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight">
+            <h1 className="font-display text-4xl leading-tight text-balance sm:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight">
               Votre mémoire mérite mieux qu'un tiroir
             </h1>
             <p className="mt-5 max-w-prose text-lg leading-relaxed">
@@ -103,7 +103,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
         </div>
         <div className="min-w-0">
           <BookPile books={books} />
-          {recent.length > 0 && <h2 className="mt-3 font-semibold">Derniers travaux publiés</h2>}
+          {recent.length > 0 && <h2 className="mt-3">Derniers travaux publiés</h2>}
           {data && recent.length === 0 && (
             <p className="mt-3 font-semibold">La pile est vide pour l'instant. À vous de poser le premier !</p>
           )}
@@ -128,7 +128,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
 
       {user && isApproved && (
         <section>
-          <h2 className="font-display text-2xl font-bold text-academic-navy">Quelle matière vous donne du fil à retordre ?</h2>
+          <h2 className="font-display text-2xl text-academic-navy">Quelle matière vous donne du fil à retordre ?</h2>
           <ul className="mt-5 flex flex-wrap gap-3">
             {SUBJECTS.map((subject) => (
               <li key={subject.label}>
@@ -149,7 +149,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
         <div className="grid gap-12 md:grid-cols-2">
           {popular.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl font-bold text-academic-navy">Les plus consultés</h2>
+              <h2 className="font-display text-2xl text-academic-navy">Les plus consultés</h2>
               <ol className="mt-4 space-y-3">
                 {popular.map((doc) => (
                   <li key={doc.id} className="flex gap-3 rounded-2xl bg-white p-4">
@@ -172,7 +172,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
           )}
           {conversations.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl font-bold text-academic-navy">Ça discute en ce moment</h2>
+              <h2 className="font-display text-2xl text-academic-navy">Ça discute en ce moment</h2>
               <ul className="mt-4 space-y-3">
                 {conversations.map((conversation) => (
                   <li key={conversation.id} className="flex gap-3 rounded-2xl bg-white p-4">
@@ -206,7 +206,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
 
       {!authLoading && !user && (
         <section>
-          <h2 className="font-display text-2xl font-bold text-academic-navy">Comment ça marche</h2>
+          <h2 className="font-display text-2xl text-academic-navy">Comment ça marche</h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {STEPS.map((step, index) => (
               <li key={step.title} className={`rounded-3xl p-6 ${STEP_COLORS[index]}`}>
