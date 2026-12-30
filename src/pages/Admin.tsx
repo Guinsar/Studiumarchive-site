@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BadgeCheck, ShieldAlert, Trash2, AlertTriangle, UserPlus, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { toast } from '@/hooks/use-toast';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
@@ -31,6 +32,7 @@ interface Moderator {
 }
 
 const Admin = () => {
+  const { user } = useAuth();
   const { isAdmin, isModerator, loading: roleLoading } = useUserRole();
   const canModerate = isAdmin || isModerator;
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -371,9 +373,11 @@ const Admin = () => {
                         {m.email} · {m.role === 'admin' ? 'Administrateur' : m.role === 'moderator' ? 'Intervenant' : 'Membre'}
                       </p>
                     </div>
-                    <Button size="sm" variant="destructive" onClick={() => removeRole(m.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {m.user_id !== user?.id && (
+                      <Button size="sm" variant="destructive" onClick={() => removeRole(m.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               ))}

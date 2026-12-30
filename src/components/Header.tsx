@@ -60,12 +60,12 @@ export const Header = () => {
             <img src="/icons/icon.svg" alt="" className="h-10 w-10 rounded-lg" />
             <div>
               <p className="font-display text-base sm:text-xl font-semibold text-academic-navy">StudiumArchive</p>
-              <p className="hidden sm:block text-xs text-academic-slate">La bibliothèque des étudiants en droit</p>
+              <p className="hidden sm:block lg:hidden xl:block whitespace-nowrap text-xs text-academic-slate">La bibliothèque des étudiants en droit</p>
             </div>
           </Link>
 
-          <div className="flex items-center md:space-x-6">
-            <nav className="hidden md:flex items-center space-x-6">
+          <div className="flex items-center lg:space-x-6">
+            <nav className="hidden lg:flex items-center space-x-6 whitespace-nowrap">
               <Link to="/" className="text-academic-slate hover:text-academic-blue transition-colors">
                 Accueil
               </Link>
@@ -97,7 +97,7 @@ export const Header = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                className="hidden md:inline-flex text-academic-slate"
+                className="hidden lg:inline-flex text-academic-slate"
                 onClick={() => navigate('/?tab=search')}
               >
                 <Search className="h-4 w-4 mr-2" />
@@ -111,14 +111,13 @@ export const Header = () => {
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="hidden md:inline-flex text-academic-slate">
+                    <Button variant="ghost" size="sm" className="hidden lg:inline-flex text-academic-slate">
                       <User className="h-4 w-4 mr-2" />
-                      <span className="hidden lg:inline">{user.email}</span>
-                      <span className="lg:hidden">Profil</span>
+                      Mon compte
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56 bg-white z-[100]">
-                    <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+                    <DropdownMenuLabel className="truncate" title={user.email}>{user.email}</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer">
                       <LayoutDashboard className="mr-2 h-4 w-4" />
@@ -152,7 +151,7 @@ export const Header = () => {
                 <Button 
                   onClick={() => navigate('/auth')}
                   size="sm"
-                  className="hidden md:inline-flex bg-academic-blue hover:bg-blue-700"
+                  className="hidden lg:inline-flex bg-academic-blue hover:bg-blue-700"
                 >
                   <User className="h-4 w-4 mr-2" />
                   Connexion
@@ -163,7 +162,7 @@ export const Header = () => {
                 type="button"
                 aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
                 aria-expanded={isMenuOpen}
-                className="md:hidden p-2 text-academic-slate"
+                className="lg:hidden p-2 text-academic-slate"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
               >
                 <div className="w-5 h-5 flex flex-col justify-center space-y-1">
@@ -177,7 +176,7 @@ export const Header = () => {
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden mt-4 max-h-[75vh] overflow-y-auto p-4 bg-white rounded-lg shadow-lg border animate-slide-in">
+          <div className="lg:hidden mt-4 max-h-[75vh] overflow-y-auto p-4 bg-white rounded-lg shadow-lg border animate-slide-in">
             <nav className="flex flex-col space-y-3">
               <Link to="/" onClick={() => setIsMenuOpen(false)} className="text-academic-slate hover:text-academic-blue transition-colors">
                 Accueil
