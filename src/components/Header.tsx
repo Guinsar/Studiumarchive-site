@@ -218,6 +218,7 @@ export const Header = () => {
                 <>
                   {(isAdmin || isModerator) && mobileLink('/admin', isAdmin ? 'Administration' : 'Espace intervenant')}
                   {mobileLink('/?tab=submit', 'Déposer un travail')}
+                  {mobileLink('/?tab=requests', 'Je cherche un travail')}
                   {mobileLink('/?tab=conversations', 'Conversations')}
                   {mobileLink('/dashboard', 'Tableau de bord')}
                   {mobileLink('/collections', 'Mes collections')}

@@ -6,12 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, MessageCircle, Send, Plus, Search, Clock, Heart } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Pin, Send, Plus, Search, Clock, Heart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { MemberAvatar } from './MemberAvatar';
 import { LikeButton } from './LikeButton';
 import { NewConversationDialog } from './NewConversationDialog';
 import { useMemberNames } from '@/hooks/useMemberNames';
+import { useUserRole } from '@/hooks/useUserRole';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import type { Database } from '@/integrations/supabase/types';
@@ -32,6 +33,7 @@ export const ConversationSection = () => {
   const [loading, setLoading] = useState(true);
 
   const { user } = useAuth();
+  const { isAdmin } = useUserRole();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -136,6 +138,16 @@ export const ConversationSection = () => {
     }
   };
 
+  const setWeeklyQuestion = async (id: string | null) => {
+    const { error } = await supabase.rpc('set_weekly_question', { _conversation_id: id });
+    if (error) {
+      toast({ title: 'Erreur', description: "La question de la semaine n'a pas changé.", variant: 'destructive' });
+      return;
+    }
+    toast({ title: id ? "Question affichée sur l'accueil" : "Question retirée de l'accueil" });
+    fetchConversations();
+  };
+
   const nameOf = useMemberNames([...conversations, ...messages].map((item) => item.user_id));
   const selectedConv = conversations.find(c => c.id === selectedConversation);
 
@@ -221,6 +233,11 @@ export const ConversationSection = () => {
                     <h4 className="font-medium text-academic-navy line-clamp-2">
                       {conversation.title}
                     </h4>
+                    {conversation.pinned_at && (
+                      <Badge className="mr-1 mt-1 border-0 bg-[#be123c] text-xs text-white hover:bg-[#be123c]">
+                        Question de la semaine
+                      </Badge>
+                    )}
                     {conversation.category && (
                       <Badge variant="secondary" className="mt-1 text-xs">
                         {conversation.category}
@@ -275,7 +292,7 @@ export const ConversationSection = () => {
                   {selectedConv.title}
                 </CardTitle>
                 <p className="text-sm text-academic-slate">Sujet ouvert par {nameOf(selectedConv.user_id)}</p>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   {selectedConv.category && (
                     <Badge className="bg-academic-blue/10 text-academic-blue">
                       {selectedConv.category}
@@ -292,6 +309,17 @@ export const ConversationSection = () => {
                     />
                   </div>
                 </div>
+                {isAdmin && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-auto self-start whitespace-normal text-left"
+                    onClick={() => setWeeklyQuestion(selectedConv.pinned_at ? null : selectedConv.id)}
+                  >
+                    <Pin className="mr-2 h-4 w-4" />
+                    {selectedConv.pinned_at ? "Retirer de l'accueil" : 'En faire la question de la semaine'}
+                  </Button>
+                )}
                 {selectedConv.description && (
                   <p className="text-sm text-academic-slate mt-2">{selectedConv.description}</p>
                 )}

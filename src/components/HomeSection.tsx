@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Heart, MessageCircle, ShieldCheck } from 'lucide-react';
 import { BookPile, type PileBook } from '@/components/BookPile';
+import { CommunitySection } from '@/components/CommunitySection';
 import { MemberAvatar } from '@/components/MemberAvatar';
 import { useAuth } from '@/hooks/useAuth';
 import { useMemberNames } from '@/hooks/useMemberNames';
@@ -125,6 +126,8 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
           </p>
         </div>
       )}
+
+      {user && isApproved && <CommunitySection />}
 
       {user && isApproved && (
         <section>

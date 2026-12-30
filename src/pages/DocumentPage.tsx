@@ -21,6 +21,7 @@ import { SimilarDocuments } from '@/components/SimilarDocuments';
 import { MemberGate } from '@/components/MemberGate';
 import { isPublished } from '@/lib/documentStatus';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
+import { ThanksButton } from '@/components/ThanksButton';
 import { ReportDialog } from '@/components/ReportDialog';
 import { downloadDocument } from '@/lib/documentFiles';
 
@@ -217,6 +218,15 @@ const DocumentPage = () => {
                   <ClickableTag tag={doc.level} variant="level" />
                   {doc.keywords?.map((k) => <ClickableTag key={k} tag={k} />)}
                 </div>
+
+                {isPublished(doc) && (
+                  <ThanksButton
+                    documentId={doc.id}
+                    authorId={doc.user_id}
+                    count={doc.thanks_count ?? 0}
+                    onChanged={(thanks_count) => setDoc((previous) => previous && { ...previous, thanks_count })}
+                  />
+                )}
 
                 <DocumentRating
                   documentId={doc.id}

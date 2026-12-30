@@ -272,6 +272,7 @@ export type Database = {
           description: string | null
           id: string
           likes_count: number | null
+          pinned_at: string | null
           replies_count: number | null
           tags: string[] | null
           title: string
@@ -285,6 +286,7 @@ export type Database = {
           description?: string | null
           id?: string
           likes_count?: number | null
+          pinned_at?: string | null
           replies_count?: number | null
           tags?: string[] | null
           title: string
@@ -297,6 +299,7 @@ export type Database = {
           description?: string | null
           id?: string
           likes_count?: number | null
+          pinned_at?: string | null
           replies_count?: number | null
           tags?: string[] | null
           title?: string
@@ -364,6 +367,59 @@ export type Database = {
           },
         ]
       }
+      document_requests: {
+        Row: {
+          created_at: string
+          details: string | null
+          document_id: string | null
+          fulfilled_at: string | null
+          id: string
+          status: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          document_id?: string | null
+          fulfilled_at?: string | null
+          id?: string
+          status?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          document_id?: string | null
+          fulfilled_at?: string | null
+          id?: string
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      document_thanks: {
+        Row: {
+          created_at: string
+          document_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           average_rating: number | null
@@ -378,6 +434,8 @@ export type Database = {
           keywords: string[] | null
           level: Database["public"]["Enums"]["level_type"]
           ratings_count: number | null
+          request_id: string | null
+          thanks_count: number
           review_note: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -404,6 +462,8 @@ export type Database = {
           keywords?: string[] | null
           level: Database["public"]["Enums"]["level_type"]
           ratings_count?: number | null
+          request_id?: string | null
+          thanks_count?: number
           review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -429,6 +489,8 @@ export type Database = {
           keywords?: string[] | null
           level?: Database["public"]["Enums"]["level_type"]
           ratings_count?: number | null
+          request_id?: string | null
+          thanks_count?: number
           review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -771,6 +833,10 @@ export type Database = {
         Args: { _document_id: string; _user_id: string }
         Returns: boolean
       }
+      close_document_request: {
+        Args: { _request_id: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -792,6 +858,10 @@ export type Database = {
       }
       set_document_verification: {
         Args: { _document_id: string; _verified: boolean }
+        Returns: undefined
+      }
+      set_weekly_question: {
+        Args: { _conversation_id: string | null }
         Returns: undefined
       }
     }

@@ -1,5 +1,7 @@
 
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,6 +35,24 @@ export const SubmissionForm = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   const { isStaff } = useMembershipStatus();
+
+  // Dépôt en réponse à une demande de la rubrique « Je cherche… »
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestId = searchParams.get('demande');
+  const { data: request } = useQuery({
+    queryKey: ['request', requestId],
+    enabled: !!requestId && !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('document_requests')
+        .select('id, title, details')
+        .eq('id', requestId!)
+        .eq('status', 'open')
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +118,7 @@ export const SubmissionForm = () => {
           keywords: keywordsArray,
           user_id: user.id,
           file_url: fileName,
+          ...(request ? { request_id: request.id } : {}),
         });
 
       if (error) {
@@ -109,9 +130,13 @@ export const SubmissionForm = () => {
       toast({
         title: "Bravo, travail déposé !",
         description: isStaff
-          ? "Votre document a été ajouté à la bibliothèque académique."
-          : "Il sera visible après validation. Suivez-le dans votre tableau de bord.",
+          ? "Il est en ligne dans la bibliothèque."
+          : request
+            ? "Après validation, il sera publié et la personne qui le cherchait sera prévenue."
+            : "Il sera visible après validation. Suivez-le dans votre tableau de bord.",
       });
+
+      if (requestId) setSearchParams({ tab: 'submit' });
 
       // Reset form
       setFormData({
@@ -186,7 +211,14 @@ export const SubmissionForm = () => {
 
   return (
     <div className="max-w-4xl mx-auto animate-fade-in">
-      <Card className="shadow-xl border-0 bg-white/80 backdrop-blur-sm">
+      {request && (
+        <div className="mb-6 rounded-3xl bg-[#ffc93c] p-6 text-[#1e2a5e]">
+          <p className="font-semibold">Vous répondez à cette demande</p>
+          <p className="mt-1 break-words font-display text-2xl font-bold">{request.title}</p>
+          {request.details && <p className="mt-2 whitespace-pre-wrap break-words">{request.details}</p>}
+        </div>
+      )}
+      <Card className="border-0 bg-white">
         <CardHeader className="text-center pb-8">
           <CardTitle className="text-3xl font-bold text-academic-navy flex items-center justify-center gap-3">
             <FileText className="h-8 w-8 text-academic-gold" />
