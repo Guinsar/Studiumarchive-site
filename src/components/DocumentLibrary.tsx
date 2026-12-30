@@ -1,3 +1,5 @@
+import { AuthorLink } from '@/components/AuthorLink';
+import { useMemberNames } from '@/hooks/useMemberNames';
 import { isPublished } from '@/lib/documentStatus';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -96,6 +98,8 @@ export const DocumentLibrary = () => {
     }
   });
 
+
+  const nameOf = useMemberNames(documents.map((doc) => doc.user_id));
   if (loading) {
     return (
       <div className="text-center py-12">
@@ -230,6 +234,7 @@ export const DocumentLibrary = () => {
                   </div>
                   
                   <div className="flex flex-wrap items-center gap-4 text-sm text-academic-slate mb-3">
+                    <AuthorLink id={doc.user_id} name={nameOf(doc.user_id)} />
                     {doc.institution && (
                       <div className="flex items-center gap-1">
                         <Book className="h-4 w-4" />

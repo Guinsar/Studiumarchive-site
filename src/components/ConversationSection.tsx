@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, MessageCircle, Send, Plus, Search, User, Clock, Heart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { LikeButton } from './LikeButton';
 import { NewConversationDialog } from './NewConversationDialog';
 import { useMemberNames } from '@/hooks/useMemberNames';
 import { useAuth } from '@/hooks/useAuth';
@@ -231,6 +232,12 @@ export const ConversationSection = () => {
                       <MessageCircle className="w-3 h-3" />
                       {conversation.replies_count || 0}
                     </div>
+                    {(conversation.likes_count || 0) > 0 && (
+                      <div className="flex items-center gap-1">
+                        <Heart className="w-3 h-3" />
+                        {conversation.likes_count}
+                      </div>
+                    )}
                   </div>
                   
                   <div className="flex items-center gap-1 text-xs text-academic-slate">
@@ -273,9 +280,16 @@ export const ConversationSection = () => {
                       {selectedConv.category}
                     </Badge>
                   )}
-                  <span className="text-sm text-academic-slate">
-                    {selectedConv.replies_count || 0} réponses
-                  </span>
+                  <div className="ml-auto flex items-center gap-3">
+                    <span className="text-sm text-academic-slate">
+                      {selectedConv.replies_count || 0} réponse{(selectedConv.replies_count || 0) > 1 ? 's' : ''}
+                    </span>
+                    <LikeButton
+                      conversationId={selectedConv.id}
+                      count={selectedConv.likes_count || 0}
+                      onChanged={fetchConversations}
+                    />
+                  </div>
                 </div>
                 {selectedConv.description && (
                   <p className="text-sm text-academic-slate mt-2">{selectedConv.description}</p>

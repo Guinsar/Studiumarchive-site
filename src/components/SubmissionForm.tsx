@@ -40,7 +40,7 @@ export const SubmissionForm = () => {
     if (!user) {
       toast({
         title: "Authentification requise",
-        description: "Vous devez être connecté pour soumettre un document.",
+        description: "Vous devez être connecté pour déposer un travail.",
         variant: "destructive",
       });
       return;
@@ -107,7 +107,7 @@ export const SubmissionForm = () => {
       }
 
       toast({
-        title: "Travail soumis avec succès !",
+        title: "Travail déposé",
         description: isStaff
           ? "Votre document a été ajouté à la bibliothèque académique."
           : "Il sera visible après validation. Suivez-le dans votre tableau de bord.",
@@ -190,7 +190,7 @@ export const SubmissionForm = () => {
         <CardHeader className="text-center pb-8">
           <CardTitle className="text-3xl font-bold text-academic-navy flex items-center justify-center gap-3">
             <FileText className="h-8 w-8 text-academic-gold" />
-            Soumettre un travail académique
+            Déposer un travail
           </CardTitle>
         </CardHeader>
         
@@ -341,7 +341,7 @@ export const SubmissionForm = () => {
                 disabled={isSubmitting}
                 className="bg-gradient-to-r from-academic-gold to-yellow-500 hover:from-yellow-500 hover:to-academic-gold text-white px-8 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
               >
-                {isSubmitting ? 'Soumission...' : 'Soumettre le travail'}
+                {isSubmitting ? 'Dépôt en cours...' : 'Déposer le travail'}
               </Button>
             </div>
           </form>

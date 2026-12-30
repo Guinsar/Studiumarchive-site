@@ -273,7 +273,7 @@ export default function Dashboard() {
                     <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
                     <p>Vous n'avez pas encore soumis de documents</p>
                     <Button className="mt-4" onClick={() => navigate('/?tab=submit')}>
-                      Soumettre un document
+                      Déposer un travail
                     </Button>
                   </CardContent>
                 </Card>

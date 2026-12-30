@@ -1,4 +1,6 @@
-
+import { Link } from 'react-router-dom';
+import { AuthorLink } from '@/components/AuthorLink';
+import { useMemberNames } from '@/hooks/useMemberNames';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -88,6 +90,8 @@ export const SearchSection = () => {
     'Master',
     'Doctorat'
   ];
+
+  const nameOf = useMemberNames(results.map((doc) => doc.user_id));
 
   return (
     <div className="max-w-4xl mx-auto animate-fade-in">
@@ -272,10 +276,10 @@ export const SearchSection = () => {
                   <Card key={doc.id} className="min-w-0 shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 bg-white/90 backdrop-blur-sm">
                     <CardHeader className="pb-4">
                       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-start justify-between">
-                            <CardTitle className="text-xl text-academic-navy mb-2 hover:text-academic-blue transition-colors cursor-pointer">
-                              {doc.title}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                            <CardTitle className="text-xl text-academic-navy mb-2 hover:text-academic-blue transition-colors">
+                              <Link to={`/document/${doc.id}`}>{doc.title}</Link>
                             </CardTitle>
                             <div className="flex items-center gap-2 mb-3 sm:ml-4 sm:mb-0">
                               <FavoriteButton documentId={doc.id} variant="icon" />
@@ -284,6 +288,7 @@ export const SearchSection = () => {
                           </div>
                           
                           <div className="flex flex-wrap items-center gap-4 text-sm text-academic-slate mb-3">
+                    <AuthorLink id={doc.user_id} name={nameOf(doc.user_id)} />
                             {doc.institution && (
                               <div className="flex items-center gap-1">
                                 <Book className="h-4 w-4" />

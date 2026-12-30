@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { User, Search, Book, LogOut, LayoutDashboard, Shield, Library, FolderOpen } from 'lucide-react';
+import { User, Search, LogOut, LayoutDashboard, Shield, Library, FolderOpen } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { Link, useNavigate } from 'react-router-dom';
 import { DOMAINS } from '@/lib/domains';
+import { toast } from '@/hooks/use-toast';
+import { useInstall } from '@/lib/install';
 import { NotificationBell } from './NotificationBell';
 import {
   DropdownMenu,
@@ -28,6 +30,18 @@ export const Header = () => {
     navigate('/auth');
   };
 
+  const { mode: installMode, install } = useInstall();
+  const handleInstall = () => {
+    setIsMenuOpen(false);
+    if (installMode === 'prompt') install();
+    else {
+      toast({
+        title: "Installer sur l'iPhone ou l'iPad",
+        description: "Dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».",
+      });
+    }
+  };
+
   const mobileLink = (to: string, label: string) => (
     <Link
       to={to}
@@ -43,12 +57,10 @@ export const Header = () => {
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex min-w-0 items-center space-x-2 sm:space-x-3">
-            <div className="p-2 bg-gradient-to-r from-academic-blue to-indigo-600 rounded-lg">
-              <Book className="h-6 w-6 text-white" />
-            </div>
+            <img src="/icons/icon.svg" alt="" className="h-10 w-10 rounded-lg" />
             <div>
-              <h1 className="text-base sm:text-xl font-bold text-academic-navy">StudiumArchive</h1>
-              <p className="hidden sm:block text-xs text-academic-slate">Hub Académique Étudiant</p>
+              <p className="font-display text-base sm:text-xl font-semibold text-academic-navy">StudiumArchive</p>
+              <p className="hidden sm:block text-xs text-academic-slate">La bibliothèque des étudiants en droit</p>
             </div>
           </Link>
 
@@ -192,11 +204,20 @@ export const Header = () => {
                   </Link>
                 ))}
               </div>
+              {installMode && (
+                <button
+                  type="button"
+                  onClick={handleInstall}
+                  className="py-1 text-left font-medium text-academic-blue"
+                >
+                  Installer l'application
+                </button>
+              )}
               <hr className="my-2" />
               {user ? (
                 <>
                   {(isAdmin || isModerator) && mobileLink('/admin', isAdmin ? 'Administration' : 'Espace intervenant')}
-                  {mobileLink('/?tab=submit', 'Soumettre un travail')}
+                  {mobileLink('/?tab=submit', 'Déposer un travail')}
                   {mobileLink('/?tab=conversations', 'Conversations')}
                   {mobileLink('/dashboard', 'Tableau de bord')}
                   {mobileLink('/collections', 'Mes collections')}
