@@ -91,6 +91,10 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
       <div className="bg-[#ffc93c] text-[#1e2a5e]">
         <section className="container mx-auto grid items-center gap-10 px-4 py-10 md:grid-cols-2 md:py-14">
           <div>
+            {/* À retirer le jour de l'ouverture, avec le noindex de index.html et de vercel.json. */}
+            <p className="mb-4 w-fit rounded-full bg-[#1e2a5e] px-4 py-1.5 text-sm font-medium text-white">
+              Version d'essai, sur invitation
+            </p>
             <h1 className="font-display text-4xl leading-tight text-balance sm:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight">
               {heroTitle}
             </h1>
