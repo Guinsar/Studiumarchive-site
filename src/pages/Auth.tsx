@@ -34,6 +34,7 @@ const Auth = () => {
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [signupName, setSignupName] = useState('');
+  const [acceptsRules, setAcceptsRules] = useState(false);
 
   useEffect(() => {
     // Check if user is already logged in
@@ -144,6 +145,7 @@ const Auth = () => {
         emailRedirectTo: `${window.location.origin}/`,
         data: {
           full_name: signupName,
+          rules_accepted_at: new Date().toISOString(),
         }
       }
     });
@@ -301,6 +303,23 @@ const Auth = () => {
                   </p>
                 </div>
                 
+                <label className="flex items-start gap-3 text-sm text-academic-slate">
+                  <input
+                    type="checkbox"
+                    checked={acceptsRules}
+                    onChange={(e) => setAcceptsRules(e.target.checked)}
+                    required
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#1e3a8a]"
+                  />
+                  <span>
+                    J'ai lu les{' '}
+                    <Link to="/regles" target="_blank" className="font-medium text-academic-blue underline">
+                      règles et la page de confidentialité
+                    </Link>
+                    . J'accepte que mes informations soient utilisées comme indiqué, y compris hors de Côte d'Ivoire.
+                  </span>
+                </label>
+
                 <Button 
                   type="submit" 
                   className="w-full bg-[#c2410c] text-white hover:bg-[#9a3412]"

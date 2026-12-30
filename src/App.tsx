@@ -15,6 +15,9 @@ import Bibliography from "./pages/Bibliography";
 import Collections from "./pages/Collections";
 import About from "./pages/About";
 import DomainPage from "./pages/DomainPage";
+import Rules from "./pages/Rules";
+import { SiteFooter } from "@/components/SiteFooter";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -25,6 +28,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
@@ -37,10 +41,12 @@ const App = () => (
           <Route path="/collections" element={<Collections />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/a-propos" element={<About />} />
+          <Route path="/regles" element={<Rules />} />
           <Route path="/domaine/:slug" element={<DomainPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <SiteFooter />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

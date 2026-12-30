@@ -1,7 +1,7 @@
 import { usePhrase } from '@/hooks/usePhrase';
 
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,6 +36,7 @@ export const SubmissionForm = () => {
     file: null as File | null
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmsAuthorship, setConfirmsAuthorship] = useState(false);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -147,6 +148,7 @@ export const SubmissionForm = () => {
       if (requestId) setSearchParams({ tab: 'submit' });
 
       // Reset form
+      setConfirmsAuthorship(false);
       setFormData({
         title: '',
         institution: '',
@@ -393,7 +395,21 @@ export const SubmissionForm = () => {
               </div>
             </div>
 
-            <div className="flex justify-end pt-6">
+            <label className="flex items-start gap-3 rounded-2xl bg-[#fff3cf] p-4 text-[#1e2a5e]">
+              <input
+                type="checkbox"
+                checked={confirmsAuthorship}
+                onChange={(e) => setConfirmsAuthorship(e.target.checked)}
+                required
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[#1e3a8a]"
+              />
+              <span>
+                Je suis l'auteur de ce travail, ou j'ai l'accord de tous ses coauteurs, et j'accepte sa publication selon les{' '}
+                <Link to="/regles" target="_blank" className="font-medium underline">règles du site</Link>.
+              </span>
+            </label>
+
+            <div className="flex justify-end pt-2">
               <Button
                 type="submit"
                 disabled={isSubmitting}
