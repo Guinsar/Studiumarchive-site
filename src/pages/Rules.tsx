@@ -26,7 +26,7 @@ const Rules = () => {
     <div className="min-h-screen bg-page">
       <Header />
       <PageBand title="Règles et confidentialité" width="max-w-3xl">
-        <p>Ce que vous pouvez déposer, et ce que le site fait de vos informations. Version du 30 décembre 2026.</p>
+        <p>Ce que vous pouvez déposer, et ce que le site fait de vos informations. Version du 31 décembre 2026.</p>
       </PageBand>
       <main className="container mx-auto max-w-3xl space-y-6 px-4 py-8">
         <Section title="Qui s'occupe du site">
