@@ -4,10 +4,10 @@ import { getDocumentStoragePath } from '@/lib/documentFiles';
 import { createZip } from '@/lib/zip';
 
 const PAGE = 500;
-// Les votes du procès et les notifications n'y figurent pas : les premiers sont secrets, les secondes sans valeur.
+// Ni notes individuelles ni votes du procès : la base ne les montre pas à l'administrateur.
 const TABLES = [
   'documents', 'profiles', 'member_approvals', 'user_roles', 'conversations', 'conversation_messages',
-  'comments', 'ratings', 'document_requests', 'reports',
+  'comments', 'document_requests', 'reports',
 ] as const;
 
 type Row = Record<string, unknown>;
@@ -32,7 +32,10 @@ const README = `Sauvegarde de StudiumArchive
 
 travaux/      les PDF
 travaux.csv   la liste des travaux, à ouvrir avec Excel
-donnees.json  toutes les informations, utiles pour remettre le site en état
+donnees.json  membres, travaux, conversations, commentaires, demandes et signalements
+
+N'y figurent pas : les mots de passe, les photos de profil, les notes données par chacun,
+les favoris et le procès de la semaine.
 
 Ce dossier contient des noms et des adresses e-mail. Ne le partagez pas.
 Supprimez cette sauvegarde au bout de 30 jours, quand vous en avez une plus récente :

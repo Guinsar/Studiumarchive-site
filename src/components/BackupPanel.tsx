@@ -49,7 +49,7 @@ export const BackupPanel = () => {
     <section className="forme-cadre max-w-2xl bg-white p-6 text-academic-slate sm:p-8">
       <h2 className="text-2xl text-academic-navy">Sauvegarder le site</h2>
       <p className="mt-2">
-        Un fichier ZIP avec tous les PDF, la liste des travaux et les informations du site, sans les mots de passe.
+        Un fichier ZIP avec tous les PDF, la liste des travaux, les membres et les échanges, sans les mots de passe.
         Faites-le une fois par semaine, de préférence sur un ordinateur en Wi-Fi.
       </p>
       <p className="mt-2">
