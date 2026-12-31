@@ -21,7 +21,7 @@ export const bibtexEntry = (doc: CitableDocument) =>
 
 export const toBibtex = (docs: CitableDocument[]) => docs.map(bibtexEntry).join('\n\n');
 
-const escapeCsv = (value: string) => {
+export const escapeCsv = (value: string) => {
   // Quoting alone does not stop spreadsheet applications executing formulas.
   const safe = /^[\s\u0000-\u001f]*[=+@-]|^[\t\r\n]/.test(value) ? `'${value}` : value;
   return `"${safe.replace(/"/g, '""')}"`;

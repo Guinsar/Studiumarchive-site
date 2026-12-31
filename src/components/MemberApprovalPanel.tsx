@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { usePendingMembers } from '@/hooks/usePendingMembers';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import type { Database } from '@/integrations/supabase/types';
@@ -25,11 +26,17 @@ export const MemberApprovalPanel = () => {
   const search = searchParams.get('membres') || '';
   const normalizedSearch = search.trim();
   const pageParam = Number.parseInt(searchParams.get('membres_page') || '0', 10);
+  const showAll = searchParams.get('tous') === '1';
+  const { data: pendingIds, isLoading: pendingLoading } = usePendingMembers();
+  // Une recherche porte sur tout le monde.
+  const onlyPending = !showAll && !normalizedSearch;
   const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 0;
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['admin', 'member-approvals', normalizedSearch, page],
+    queryKey: ['admin', 'member-approvals', normalizedSearch, page, onlyPending ? pendingIds : 'all'],
+    enabled: !onlyPending || !!pendingIds,
     queryFn: async () => {
+      if (onlyPending && !pendingIds!.length) return { members: [] as Member[], total: 0 };
       let profilesQuery = supabase
         .from('profiles')
         .select('id, full_name, email, institution, created_at', { count: 'exact' })
@@ -37,6 +44,7 @@ export const MemberApprovalPanel = () => {
         .order('id')
         .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
 
+      if (onlyPending) profilesQuery = profilesQuery.in('id', pendingIds!);
       const term = normalizedSearch.replace(/[%_,]/g, '').trim();
       if (term) {
         profilesQuery = profilesQuery.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`);
@@ -119,7 +127,7 @@ export const MemberApprovalPanel = () => {
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2 text-academic-navy font-medium">
             <Users className="h-4 w-4" />
-            Validation des membres
+            Inscriptions
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -140,14 +148,36 @@ export const MemberApprovalPanel = () => {
         </CardContent>
       </Card>
 
-      {isLoading && <p className="text-academic-slate">Chargement des membres...</p>}
+      <div role="group" aria-label="Membres affichés" className="flex flex-wrap gap-2">
+        {[false, true].map((all) => (
+          <Button
+            key={String(all)}
+            size="sm"
+            variant={showAll === all ? 'secondary' : 'ghost'}
+            aria-pressed={showAll === all}
+            onClick={() => setSearchParams((previous) => {
+              const next = new URLSearchParams(previous);
+              if (all) next.set('tous', '1');
+              else next.delete('tous');
+              next.delete('membres_page');
+              return next;
+            }, { replace: true })}
+          >
+            {all ? 'Tous les membres' : `En attente (${pendingIds?.length ?? 0})`}
+          </Button>
+        ))}
+      </div>
+
+      {(isLoading || pendingLoading) && <p className="text-academic-slate">Chargement des membres...</p>}
       {error && (
         <p role="alert" className="text-destructive">
           Impossible de charger les membres : {error instanceof Error ? error.message : 'erreur inconnue'}.
         </p>
       )}
-      {!isLoading && !error && members.length === 0 && (
-        <p className="text-academic-slate">Aucun membre ne correspond à cette recherche.</p>
+      {!isLoading && !pendingLoading && !error && members.length === 0 && (
+        <p className="text-academic-slate">
+          {normalizedSearch ? 'Aucun membre ne correspond à cette recherche.' : onlyPending ? 'Personne n\'attend. Tout est à jour !' : 'Aucun membre.'}
+        </p>
       )}
 
       {members.map((member) => {

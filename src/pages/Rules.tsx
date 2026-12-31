@@ -57,7 +57,8 @@ const Rules = () => {
           </p>
           <p>
             Vous pouvez le retirer à tout moment depuis votre tableau de bord. Les copies déjà téléchargées par des
-            membres ne peuvent pas être rappelées.
+            membres ne peuvent pas être rappelées. Les règles du site interdisent de les diffuser sans votre accord. Une copie
+            de sauvegarde peut aussi subsister chez le responsable du site, pendant 30 jours au plus.
           </p>
         </Section>
 
@@ -103,7 +104,7 @@ const Rules = () => {
         <Section title="Combien de temps, et vos droits">
           <p>
             Vos informations sont gardées tant que votre compte existe. Si vous demandez sa suppression, votre compte, vos
-            travaux et vos messages sont supprimés du site.
+            travaux et vos messages sont supprimés du site, puis des sauvegardes sous 30 jours.
           </p>
           <p>
             Vous pouvez demander à consulter vos informations, à les corriger ou à les supprimer, et vous opposer à leur

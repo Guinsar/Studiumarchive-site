@@ -1,6 +1,6 @@
 import { PageBand } from '@/components/PageBand';
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,8 @@ import { WorkTypeSelect } from '@/components/WorkTypeSelect';
 import { ReviewPanel } from '@/components/ReviewPanel';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ReportsPanel } from '@/components/ReportsPanel';
+import { BackupPanel } from '@/components/BackupPanel';
+import { usePendingMembers } from '@/hooks/usePendingMembers';
 import { MemberApprovalPanel } from '@/components/MemberApprovalPanel';
 import type { Database } from '@/integrations/supabase/types';
 import { getDocumentStoragePath } from '@/lib/documentFiles';
@@ -41,6 +43,8 @@ const Admin = () => {
   const [newEmail, setNewEmail] = useState('');
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { data: pendingMembers } = usePendingMembers();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -201,6 +205,10 @@ const Admin = () => {
     );
   }
 
+  // Sans onglet demandé, on ouvre ce qui attend une décision.
+  const tab = searchParams.get('onglet')
+    || (isAdmin && pendingMembers?.length ? 'members' : pending.length ? 'review' : 'documents');
+
   return (
     <div className="min-h-screen bg-page">
       <Header />
@@ -210,15 +218,16 @@ const Admin = () => {
         </p>
       </PageBand>
       <main className="container mx-auto px-4 py-8 max-w-5xl">
-        <Tabs defaultValue={pending.length ? 'review' : 'documents'}>
+        <Tabs value={tab} onValueChange={(value) => setSearchParams({ onglet: value }, { replace: true })}>
           <TabsList className="mb-4 h-auto flex-wrap justify-start">
+            {isAdmin && <TabsTrigger value="members">Inscriptions ({pendingMembers?.length ?? 0})</TabsTrigger>}
             <TabsTrigger value="review">À valider ({pending.length})</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
             <TabsTrigger value="duplicates">Doublons</TabsTrigger>
             <TabsTrigger value="reports">Signalements</TabsTrigger>
             {isAdmin && <TabsTrigger value="comments">Commentaires</TabsTrigger>}
             {isAdmin && <TabsTrigger value="team">Intervenants</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="members">Membres</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="backup">Sauvegarde</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="review">
@@ -387,6 +396,12 @@ const Admin = () => {
           {isAdmin && (
             <TabsContent value="members">
               <MemberApprovalPanel />
+            </TabsContent>
+          )}
+
+          {isAdmin && (
+            <TabsContent value="backup">
+              <BackupPanel />
             </TabsContent>
           )}
         </Tabs>

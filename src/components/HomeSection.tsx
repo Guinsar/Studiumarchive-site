@@ -2,6 +2,7 @@ import { usePhrase } from '@/hooks/usePhrase';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Heart, MessageCircle, ShieldCheck } from 'lucide-react';
+import { AdminReminder } from '@/components/AdminReminder';
 import { TrialBanner } from '@/components/trial/TrialBanner';
 import { Adage } from '@/components/Adage';
 import { BookPile, type PileBook } from '@/components/BookPile';
@@ -135,6 +136,8 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
           </p>
         </div>
       )}
+
+      <AdminReminder />
 
       {user && isApproved && <TrialBanner />}
 

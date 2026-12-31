@@ -141,7 +141,8 @@ export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocume
           <AlertDialogHeader>
             <AlertDialogTitle>Retirer ce travail ?</AlertDialogTitle>
             <AlertDialogDescription>
-              « {doc.title} », son PDF, ses notes et ses commentaires seront supprimés définitivement.
+              « {doc.title} », son PDF, ses notes et ses commentaires seront supprimés définitivement du site.
+              Les copies déjà téléchargées par d'autres membres restent chez eux.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
