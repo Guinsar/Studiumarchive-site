@@ -113,7 +113,7 @@ export default function CollectionsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <Dialog>
             <DialogTrigger asChild>
-              <Button className="bg-academic-blue hover:bg-blue-700 text-white">
+              <Button>
                 <Plus className="h-4 w-4 mr-2" /> Nouvelle collection
               </Button>
             </DialogTrigger>
@@ -128,7 +128,7 @@ export default function CollectionsPage() {
                   <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} className="rounded" />
                   Collection publique (partageable)
                 </label>
-                <Button className="w-full bg-academic-blue hover:bg-blue-700 text-white" disabled={!name.trim() || creating} onClick={handleCreate}>
+                <Button className="w-full" disabled={!name.trim() || creating} onClick={handleCreate}>
                   {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Créer la collection'}
                 </Button>
               </div>

@@ -165,50 +165,50 @@ export default function Dashboard() {
         <div className="max-w-6xl mx-auto">
           {/* Statistics Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
-            <Card className="border-0 bg-[#1d4ed8] text-white">
+            <Card className="border-0 bg-[#1e2a5e] text-white">
               <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-blue-100 text-sm">Documents</p>
+                    <p className="text-white/80 text-sm">Documents</p>
                     <p className="text-3xl font-bold">{stats.totalDocuments}</p>
                   </div>
-                  <FileText className="hidden h-10 w-10 shrink-0 sm:block text-blue-200" />
+                  <FileText className="hidden h-10 w-10 shrink-0 sm:block text-[#ffc93c]" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-0 bg-[#047857] text-white">
+            <Card className="border-0 bg-[#1e2a5e] text-white">
               <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-green-100 text-sm">Vues totales</p>
+                    <p className="text-white/80 text-sm">Vues totales</p>
                     <p className="text-3xl font-bold">{stats.totalViews}</p>
                   </div>
-                  <Eye className="hidden h-10 w-10 shrink-0 sm:block text-green-200" />
+                  <Eye className="hidden h-10 w-10 shrink-0 sm:block text-[#ffc93c]" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-0 bg-[#c2410c] text-white">
+            <Card className="border-0 bg-[#1e2a5e] text-white">
               <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-orange-100 text-sm">Téléchargements</p>
+                    <p className="text-white/80 text-sm">Téléchargements</p>
                     <p className="text-3xl font-bold">{stats.totalDownloads}</p>
                   </div>
-                  <Download className="hidden h-10 w-10 shrink-0 sm:block text-orange-200" />
+                  <Download className="hidden h-10 w-10 shrink-0 sm:block text-[#ffc93c]" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-0 bg-[#6d28d9] text-white">
+            <Card className="border-0 bg-[#1e2a5e] text-white">
               <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-violet-100 text-sm">Note moyenne</p>
+                    <p className="text-white/80 text-sm">Note moyenne</p>
                     <p className="text-3xl font-bold">{stats.averageRating.toFixed(1)}</p>
                   </div>
-                  <Star className="hidden h-10 w-10 shrink-0 sm:block text-violet-200" />
+                  <Star className="hidden h-10 w-10 shrink-0 sm:block text-[#ffc93c]" />
                 </div>
               </CardContent>
             </Card>
@@ -283,9 +283,9 @@ export default function Dashboard() {
                 </Card>
               ) : (
                 documents.map((doc) => (
-                  <Card key={doc.id} className="hover:shadow-lg transition-shadow">
+                  <Card key={doc.id}>
                     <CardHeader className="pb-2">
-                      <div className="flex items-start justify-between">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex-1">
                           <CardTitle className="text-lg flex flex-wrap items-center gap-2">{doc.title}<DocumentStatusBadge status={doc.status} /></CardTitle>
                           <CardDescription className="flex items-center gap-2 mt-1">
@@ -326,7 +326,7 @@ export default function Dashboard() {
                           />
                         ))}
                       </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-4 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Star className="h-4 w-4 text-yellow-500" />
@@ -367,9 +367,9 @@ export default function Dashboard() {
                 </Card>
               ) : (
                 favoriteDocuments.map((doc) => (
-                  <Card key={doc.id} className="hover:shadow-lg transition-shadow">
+                  <Card key={doc.id}>
                     <CardHeader className="pb-2">
-                      <div className="flex items-start justify-between">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex-1">
                           <CardTitle className="text-lg">{doc.title}</CardTitle>
                           <CardDescription className="flex items-center gap-2 mt-1">
@@ -409,7 +409,7 @@ export default function Dashboard() {
                           />
                         ))}
                       </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-4 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Star className="h-4 w-4 text-yellow-500" />
@@ -443,9 +443,9 @@ export default function Dashboard() {
                 </Card>
               ) : (
                 conversations.map((conv) => (
-                  <Card key={conv.id} className="hover:shadow-lg transition-shadow">
+                  <Card key={conv.id}>
                     <CardHeader className="pb-2">
-                      <div className="flex items-start justify-between">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex-1">
                           <CardTitle className="text-lg">{conv.title}</CardTitle>
                           <CardDescription className="flex items-center gap-2 mt-1">

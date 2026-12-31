@@ -29,13 +29,13 @@ export const CommunitySection = () => {
   return (
     <div className={`grid gap-6 ${question ? 'lg:grid-cols-[1.4fr_1fr]' : ''}`}>
       {question && (
-        <section className="flex flex-col items-start rounded-3xl bg-[#be123c] p-6 text-white sm:p-8">
+        <section style={{ '--pli-couleur': '#1e2a5e' } as React.CSSProperties} className="flex flex-col items-start forme-pli bg-[#ffc93c] p-6 text-[#1e2a5e] sm:p-8">
           <h2 className="font-sans text-base font-semibold">La question de la semaine</h2>
           <p className="mt-3 break-words font-display text-2xl font-bold leading-snug sm:text-3xl sm:leading-snug">{question.title}</p>
           {question.description && <p className="mt-3 line-clamp-3 max-w-prose">{question.description}</p>}
           <Link
             to={`/?tab=conversations&conversation=${question.id}`}
-            className="mt-6 rounded-full bg-[#ffc93c] px-6 py-3 font-semibold text-[#1e2a5e] transition-colors hover:bg-[#fff7e0]"
+            className="forme-marque mt-6 bg-[#1e2a5e] py-3 pl-6 font-semibold text-white transition-colors hover:bg-[#31418a]"
           >
             Donner mon avis
           </Link>
@@ -46,7 +46,7 @@ export const CommunitySection = () => {
           )}
         </section>
       )}
-      <section className="rounded-3xl bg-white p-6 sm:p-8">
+      <section className="forme-cadre bg-white p-6 sm:p-8">
         <h2 className="text-2xl text-academic-navy">Ils cherchent un travail</h2>
         {requests.length > 0 ? (
           <ul className="mt-4 space-y-4">

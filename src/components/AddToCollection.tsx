@@ -53,7 +53,7 @@ export const AddToCollection = ({ documentId, variant = 'button' }: AddToCollect
             <FolderPlus className="h-4 w-4" />
           </Button>
         ) : (
-          <Button variant="outline" className="border-purple-600 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/40">
+          <Button variant="outline" className="border-purple-600 text-purple-600">
             <FolderPlus className="h-4 w-4 mr-2" />
             Collection
           </Button>
@@ -90,7 +90,7 @@ export const AddToCollection = ({ documentId, variant = 'button' }: AddToCollect
           />
           <Button
             size="sm"
-            className="w-full bg-academic-blue hover:bg-blue-700 text-white"
+            className="w-full"
             disabled={!newName.trim() || creating}
             onClick={handleCreate}
           >

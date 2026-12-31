@@ -72,7 +72,7 @@ export const PdfPreview = ({ fileUrl, title, trigger }: PdfPreviewProps) => {
   }, [isOpen, isPhone, fileUrl]);
 
   const defaultTrigger = (
-    <Button className="bg-academic-blue hover:bg-blue-700 text-white">
+    <Button>
       <FileText className="h-4 w-4 mr-2" />
       Prévisualiser
     </Button>
@@ -104,7 +104,7 @@ export const PdfPreview = ({ fileUrl, title, trigger }: PdfPreviewProps) => {
           {isPhone && (
             <div className="p-6 text-center">
               <p className="mb-4 text-academic-slate">Le PDF s'ouvre dans un nouvel onglet, avec le lecteur de votre appareil.</p>
-              <Button onClick={openFile} className="bg-academic-blue hover:bg-blue-700 text-white">
+              <Button onClick={openFile}>
                 <ExternalLink className="h-4 w-4 mr-2" /> Lire le PDF
               </Button>
             </div>

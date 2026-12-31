@@ -1,3 +1,4 @@
+import { Bonhomme } from '@/components/bonhommes/Bonhomme';
 import { usePhrase } from '@/hooks/usePhrase';
 import { AuthorLink } from '@/components/AuthorLink';
 import { useMemberNames } from '@/hooks/useMemberNames';
@@ -10,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Star, Download, Eye, Calendar, User, Book, MessageSquare, ShieldCheck, X } from 'lucide-react';
+import { Download, Eye, Calendar, User, Book, MessageSquare, ShieldCheck, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRole } from '@/hooks/useUserRole';
@@ -25,6 +26,7 @@ import AdminDocumentForm from './AdminDocumentForm';
 import { VerifiedBadge } from './VerifiedBadge';
 import { AddToCollection } from './AddToCollection';
 import { useMembershipStatus } from '@/hooks/useMembershipStatus';
+import { colorFor } from '@/lib/colors';
 import { downloadDocument } from '@/lib/documentFiles';
 
 type Document = Database['public']['Tables']['documents']['Row'];
@@ -113,24 +115,6 @@ export const DocumentLibrary = () => {
       </div>
     );
   }
-
-  const renderStars = (rating: number) => {
-    return (
-      <div className="flex items-center gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            className={`h-4 w-4 ${
-              star <= rating 
-                ? 'text-academic-gold fill-current' 
-                : 'text-slate-300'
-            }`}
-          />
-        ))}
-        <span className="text-sm text-academic-slate ml-1">({rating})</span>
-      </div>
-    );
-  };
 
   return (
     <div className="max-w-6xl mx-auto animate-fade-in">
@@ -240,8 +224,8 @@ export const DocumentLibrary = () => {
 
       <div className="grid gap-6">
         {sortedDocuments.map((doc) => (
-          <Card key={doc.id} className="min-w-0 border-0 bg-white">
-            <CardHeader className="pb-4">
+          <Card key={doc.id} style={{ '--pli-couleur': colorFor(doc.id) } as React.CSSProperties} className="forme-pli min-w-0 border-0 bg-white">
+            <CardHeader className="pb-4 pr-14">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
@@ -298,8 +282,6 @@ export const DocumentLibrary = () => {
                 </div>
 
                 <div className="flex flex-col items-end gap-3">
-                  {renderStars(doc.average_rating || 0)}
-                  
                   <div className="flex items-center gap-4 text-sm text-academic-slate">
                     <div className="flex items-center gap-1">
                       <Eye className="h-4 w-4" />
@@ -328,7 +310,7 @@ export const DocumentLibrary = () => {
                       fileUrl={doc.file_url} 
                       title={doc.title}
                       trigger={
-                        <Button className="bg-academic-blue hover:bg-blue-700 text-white flex-1">
+                        <Button className="flex-1">
                           <Eye className="h-4 w-4 mr-2" />
                           Prévisualiser
                         </Button>
@@ -343,7 +325,7 @@ export const DocumentLibrary = () => {
                         }
                       }}
                       variant="outline" 
-                      className="border-[#c2410c] text-[#c2410c] hover:bg-[#c2410c]/10 dark:border-orange-400 dark:text-orange-400 flex-1"
+                      className="flex-1"
                     >
                       <Download className="h-4 w-4 mr-2" />
                       Télécharger
@@ -352,7 +334,7 @@ export const DocumentLibrary = () => {
                 )}
                 <Dialog>
                   <DialogTrigger asChild>
-                    <Button variant="outline" className="border-indigo-600 text-indigo-600 hover:bg-indigo-50">
+                    <Button variant="ghost">
                       <MessageSquare className="h-4 w-4 mr-2" />
                       Commenter
                     </Button>
@@ -372,7 +354,7 @@ export const DocumentLibrary = () => {
 
       {sortedDocuments.length === 0 && (
         <div className="text-center py-12">
-          <Book className="h-16 w-16 text-academic-slate mx-auto mb-4" />
+          <Bonhomme nom="nina" base="cherche" className="mb-4 h-40" />
           <h3 className="text-xl text-academic-navy mb-2">{emptyTitle}</h3>
           <p className="text-academic-slate">
             {!isApproved && !hasFilters ? 'Vous n’avez pas encore déposé de document.' : 'Essayez un autre filtre, ou soyez le premier à déposer un travail sur ce sujet.'}

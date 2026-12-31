@@ -1,3 +1,4 @@
+import { Bonhomme } from '@/components/bonhommes/Bonhomme';
 import { usePhrase } from '@/hooks/usePhrase';
 import { DeskObjects } from '@/components/DeskObjects';
 import { MotifStrip } from '@/components/PageBand';
@@ -190,13 +191,18 @@ const Auth = () => {
           <p className="mt-4 max-w-prose text-lg">
             Une fois votre compte validé, vous pourrez lire, déposer et discuter avec les autres étudiants.
           </p>
-          <DeskObjects className="mt-12 h-28 self-start" />
+          <div className="relative mt-12">
+            <DeskObjects className="h-28" />
+            <span className="absolute bottom-0 right-4 lg:right-16"><Bonhomme nom="maitre" className="block h-36" /></span>
+          </div>
           <div aria-hidden="true" className="h-3 bg-[#1e2a5e]" />
         </div>
         <MotifStrip className="h-6 bg-[length:48px_24px] md:mt-12 md:h-12 md:bg-[length:96px_48px]" />
       </div>
-      <main className="flex items-start justify-center p-4 pt-8 md:items-center">
-      <Card className="w-full max-w-md border-0">
+      <main className="flex items-start justify-center p-4 pt-24 md:items-center">
+      <div className="relative w-full max-w-md">
+      <span className="absolute -top-[4.6rem] left-8 z-10"><Bonhomme nom="awa" assis className="block h-24" /></span>
+      <Card className="border-0">
         <CardHeader className="text-center space-y-2">
           <CardTitle className="font-display text-2xl font-bold text-academic-navy">Content de vous voir</CardTitle>
           <CardDescription>Connectez-vous, ou créez votre compte en une minute.</CardDescription>
@@ -239,7 +245,7 @@ const Auth = () => {
                 
                 <Button 
                   type="submit" 
-                  className="w-full bg-academic-blue hover:bg-blue-700"
+                  className="w-full"
                   disabled={loading}
                 >
                   {loading ? (
@@ -322,7 +328,7 @@ const Auth = () => {
 
                 <Button 
                   type="submit" 
-                  className="w-full bg-[#c2410c] text-white hover:bg-[#9a3412]"
+                  className="w-full"
                   disabled={loading}
                 >
                   {loading ? (
@@ -339,6 +345,7 @@ const Auth = () => {
           </Tabs>
         </CardContent>
       </Card>
+      </div>
       </main>
     </div>
   );

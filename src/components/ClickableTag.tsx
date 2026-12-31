@@ -23,7 +23,7 @@ export const ClickableTag = ({ tag, onClick, variant = 'default', className }: C
   const variantStyles = {
     default: 'border-slate-300 text-slate-600 hover:bg-slate-100 hover:border-slate-400',
     domain: 'bg-academic-blue/10 text-academic-blue hover:bg-academic-blue/20 border-transparent',
-    level: 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 border-transparent',
+    level: 'bg-academic-blue/10 text-academic-blue hover:bg-academic-blue/20 border-transparent',
     type: 'bg-[#ffc93c] text-[#1e2a5e] hover:bg-[#ffd666] border-transparent',
   };
 
@@ -32,7 +32,7 @@ export const ClickableTag = ({ tag, onClick, variant = 'default', className }: C
       variant="outline"
       onClick={handleClick}
       className={cn(
-        "cursor-pointer transition-all duration-200 hover:scale-105",
+        "cursor-pointer rounded-[2px_8px_2px_8px] px-3 py-1 transition-colors",
         variantStyles[variant],
         className
       )}

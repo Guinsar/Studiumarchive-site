@@ -151,7 +151,7 @@ export const Header = () => {
                 <Button 
                   onClick={() => navigate('/auth')}
                   size="sm"
-                  className="hidden lg:inline-flex bg-academic-blue hover:bg-blue-700"
+                  className="hidden lg:inline-flex"
                 >
                   <User className="h-4 w-4 mr-2" />
                   Connexion

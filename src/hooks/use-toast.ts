@@ -1,3 +1,4 @@
+import { signaler } from "@/lib/bonhommes"
 import * as React from "react"
 
 import type {
@@ -148,6 +149,9 @@ function toast({ ...props }: Toast) {
       toast: { ...props, id },
     })
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
+
+  // Les petits personnages fêtent les réussites et compatissent aux erreurs.
+  signaler(props.variant === "destructive" ? "oups" : "bravo")
 
   dispatch({
     type: "ADD_TOAST",

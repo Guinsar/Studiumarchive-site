@@ -131,7 +131,6 @@ export const DocumentComments = ({ documentId }: DocumentCommentsProps) => {
             <Button
               onClick={handleSubmitComment}
               disabled={isSubmitting || !newComment.trim()}
-              className="bg-academic-blue hover:bg-blue-700"
             >
               <Send className="h-4 w-4 mr-2" />
               Publier

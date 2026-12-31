@@ -63,7 +63,7 @@ export const SimilarDocuments = ({ domain, level, currentId }: SimilarDocumentsP
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {documents.map((doc) => (
           <Link key={doc.id} to={`/document/${doc.id}`}>
-            <Card className="hover:shadow-lg transition-shadow border-0 bg-card/90 backdrop-blur-sm h-full">
+            <Card className="forme-fiche h-full border-0 bg-white">
               <CardContent className="p-4 space-y-2">
                 <h4 className="text-sm font-semibold text-academic-navy hover:text-academic-blue transition-colors line-clamp-2 flex items-start gap-1">
                   <span>{doc.title}</span>

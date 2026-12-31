@@ -46,7 +46,7 @@ export const SocialShare = ({ title, description, path }: SocialShareProps) => {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="border-slate-300">
+        <Button variant="ghost" size="sm">
           <Share2 className="h-4 w-4 mr-2" />
           Partager
         </Button>

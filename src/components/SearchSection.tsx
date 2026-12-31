@@ -239,7 +239,7 @@ export const SearchSection = () => {
               <Button
                 onClick={handleSearch}
                 disabled={loading}
-                className="bg-[#6d28d9] hover:bg-[#5b21b6] text-white px-8 py-3 text-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 flex-1"
+                className="px-8 py-3 text-lg font-medium flex-1"
               >
                 <Search className="h-5 w-5 mr-2" />
                 {loading ? 'Recherche...' : 'Rechercher'}
@@ -249,7 +249,7 @@ export const SearchSection = () => {
                 variant="outline"
                 onClick={handleReset}
                 disabled={loading}
-                className="border-academic-slate text-academic-slate hover:bg-slate-50 px-6 py-3"
+                className="px-6 py-3"
               >
                 <Filter className="h-5 w-5 mr-2" />
                 Réinitialiser
@@ -358,7 +358,7 @@ export const SearchSection = () => {
                               fileUrl={doc.file_url} 
                               title={doc.title}
                               trigger={
-                                <Button className="bg-academic-blue hover:bg-blue-700 text-white flex-1">
+                                <Button className="flex-1">
                                   <Eye className="h-4 w-4 mr-2" />
                                   Prévisualiser
                                 </Button>
@@ -373,7 +373,7 @@ export const SearchSection = () => {
                                 }
                               }}
                               variant="outline" 
-                              className="border-[#c2410c] text-[#c2410c] hover:bg-[#c2410c]/10 dark:border-orange-400 dark:text-orange-400 flex-1"
+                              className="flex-1"
                             >
                               <Download className="h-4 w-4 mr-2" />
                               Télécharger
@@ -382,7 +382,7 @@ export const SearchSection = () => {
                         )}
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button variant="outline" className="border-indigo-600 text-indigo-600 hover:bg-indigo-50">
+                            <Button variant="outline">
                               <MessageSquare className="h-4 w-4 mr-2" />
                               Commenter
                             </Button>
