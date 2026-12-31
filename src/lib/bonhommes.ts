@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 export type Pose =
   | 'repos' | 'salut' | 'saut' | 'lire' | 'dort' | 'cache' | 'hausse' | 'pointe'
-  | 'cherche' | 'gratte' | 'danse' | 'etire' | 'bravo' | 'marche';
+  | 'cherche' | 'gratte' | 'danse' | 'etire' | 'bravo' | 'marche' | 'juge';
 
 /** bouton : survol d'une action principale. clic : appui dessus. cache : saisie d'un mot de passe. */
 export type Signal = 'bouton' | 'clic' | 'bravo' | 'oups' | 'cache' | 'decache' | 'sommeil' | 'reveil';

@@ -27,7 +27,7 @@ export type Nom = keyof typeof TROUPE;
 const BRAS: Record<Pose, [number, number]> = {
   repos: [10, -10], salut: [12, -150], saut: [150, -150], lire: [-34, 34], dort: [4, -4], cache: [198, -198],
   hausse: [68, -68], pointe: [14, -98], cherche: [40, -112], gratte: [12, -196], danse: [120, -40],
-  etire: [172, -172], bravo: [158, -158], marche: [0, 0],
+  etire: [172, -172], bravo: [158, -158], marche: [0, 0], juge: [16, -70],
 };
 
 const ACTIONS: readonly Pose[] = ['salut', 'saut', 'lire', 'gratte', 'danse', 'etire', 'cherche', 'hausse'];
@@ -207,6 +207,7 @@ export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actio
           </g>
           <g className="bh-bras-d" style={{ transform: `rotate(${droite}deg)` }}>
             <path d="M55 55v19" {...membre} /><circle cx="55" cy="80" r="5" fill={tenue.peau} />
+            <g className="bh-maillet"><path d="M55 80v17" stroke="#7c4a12" strokeWidth="4" strokeLinecap="round" /><path d="M44 96h22v11H44Z" fill="#a8641c" stroke="#5a3410" strokeWidth="2" /></g>
             <g className="bh-loupe"><path d="M55 80v11" stroke="#7c4a12" strokeWidth="4" strokeLinecap="round" /><circle cx="55" cy="99" r="8.5" fill="#dbeafe" fillOpacity=".7" stroke="#1e2a5e" strokeWidth="3" /></g>
           </g>
           <g className="bh-zzz" fill="none" stroke="#1e2a5e" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">

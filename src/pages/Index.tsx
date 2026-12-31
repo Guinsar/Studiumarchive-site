@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, HandHelping, MessageCircle, Search, Upload } from 'lucide-react';
+import { BookOpen, HandHelping, MessageCircle, Scale, Search, Upload } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { HomeSection } from '@/components/HomeSection';
 import { SubmissionForm } from '@/components/SubmissionForm';
@@ -7,6 +7,7 @@ import { RequestsSection } from '@/components/RequestsSection';
 import { SearchSection } from '@/components/SearchSection';
 import { DocumentLibrary } from '@/components/DocumentLibrary';
 import { ConversationSection } from '@/components/ConversationSection';
+import { TrialSection } from '@/components/trial/TrialSection';
 import { MemberGate } from '@/components/MemberGate';
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'requests', label: 'Je cherche…', icon: HandHelping },
   { id: 'search', label: 'Recherche avancée', icon: Search },
   { id: 'conversations', label: 'Conversations', icon: MessageCircle },
+  { id: 'trial', label: 'Le procès', icon: Scale },
 ];
 const LIBRARY_FILTERS = ['search', 'domaine', 'niveau'];
 
@@ -32,7 +34,7 @@ const Index = () => {
           key={id}
           to={`/?tab=${id}`}
           aria-current={activeTab === id ? 'page' : undefined}
-          className={`forme-feuille flex items-center gap-3 px-3 py-3 text-left text-sm font-semibold leading-tight transition-colors last:col-span-2 sm:text-base md:px-5 ${
+          className={`forme-feuille flex items-center gap-3 px-3 py-3 text-left text-sm font-semibold leading-tight transition-colors sm:text-base md:px-5 ${
             activeTab === id ? 'bg-[#1e2a5e] text-white' : 'bg-white text-academic-navy hover:bg-[#fff3cf] dark:hover:text-[#1e2a5e]'
           }`}
         >
@@ -63,6 +65,7 @@ const Index = () => {
               {activeTab === 'requests' && <RequestsSection />}
               {activeTab === 'search' && <SearchSection />}
               {activeTab === 'conversations' && <ConversationSection />}
+              {activeTab === 'trial' && <TrialSection />}
             </MemberGate>
           </div>
         )}

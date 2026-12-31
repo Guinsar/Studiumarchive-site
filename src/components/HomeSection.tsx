@@ -2,6 +2,7 @@ import { usePhrase } from '@/hooks/usePhrase';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Heart, MessageCircle, ShieldCheck } from 'lucide-react';
+import { TrialBanner } from '@/components/trial/TrialBanner';
 import { Adage } from '@/components/Adage';
 import { BookPile, type PileBook } from '@/components/BookPile';
 import { CommunitySection } from '@/components/CommunitySection';
@@ -134,6 +135,8 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
           </p>
         </div>
       )}
+
+      {user && isApproved && <TrialBanner />}
 
       {user && isApproved && <CommunitySection />}
 

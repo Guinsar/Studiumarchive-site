@@ -867,6 +867,34 @@ export type Database = {
         Args: { _document_id: string; _work_type: string }
         Returns: undefined
       }
+      close_trial: {
+        Args: { _trial_id: string; _delete: boolean }
+        Returns: undefined
+      }
+      current_trial: {
+        Args: never
+        Returns: Json
+      }
+      open_trial: {
+        Args: { _question: string; _context: string; _ends_at: string }
+        Returns: undefined
+      }
+      plead_trial: {
+        Args: { _trial_id: string; _content: string }
+        Returns: undefined
+      }
+      remove_trial_argument: {
+        Args: { _argument_id: string }
+        Returns: undefined
+      }
+      support_trial_argument: {
+        Args: { _argument_id: string }
+        Returns: undefined
+      }
+      vote_trial: {
+        Args: { _trial_id: string; _side: string }
+        Returns: undefined
+      }
       set_profile_photo: {
         Args: { _photo: string | null }
         Returns: undefined

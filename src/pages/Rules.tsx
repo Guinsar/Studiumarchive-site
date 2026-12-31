@@ -80,7 +80,7 @@ const Rules = () => {
           <ul>
             <li>Votre nom et votre adresse e-mail, pour créer et valider votre compte.</li>
             <li>Votre mot de passe, sous une forme chiffrée : personne ne peut le lire.</li>
-            <li>Ce que vous ajoutez vous-même : établissement, présentation, photo, travaux, notes, commentaires, messages, demandes et favoris.</li>
+            <li>Ce que vous ajoutez vous-même : établissement, présentation, photo, travaux, notes, commentaires, messages, demandes, favoris, votes et arguments au procès de la semaine. Le vote reste secret, l'argument est signé.</li>
             <li>Les données techniques nécessaires au fonctionnement, comme l'adresse IP enregistrée par nos hébergeurs.</li>
           </ul>
           <p>
