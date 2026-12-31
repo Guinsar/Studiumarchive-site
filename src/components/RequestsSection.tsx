@@ -1,3 +1,4 @@
+import { Bonhomme } from '@/components/bonhommes/Bonhomme';
 import { usePhrase } from '@/hooks/usePhrase';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -140,7 +141,10 @@ export const RequestsSection = () => {
         {isLoading && <p className="text-academic-slate">Chargement des demandes...</p>}
         {error && <p role="alert" className="text-destructive">Impossible de charger les demandes.</p>}
         {!isLoading && !error && requests.length === 0 && (
-          <p className="text-academic-slate">Personne ne cherche rien pour l'instant. Posez la première demande.</p>
+          <div className="flex items-end gap-4 text-academic-slate">
+            <Bonhomme nom="koffi" base="hausse" className="h-32 shrink-0" />
+            <p className="pb-6">Personne ne cherche rien pour l'instant. Posez la première demande.</p>
+          </div>
         )}
         <ul className="space-y-3">
           {requests.map((request) => {

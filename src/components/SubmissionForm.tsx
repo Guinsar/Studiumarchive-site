@@ -1,3 +1,4 @@
+import { DepotReussi } from '@/components/DepotReussi';
 import { usePhrase } from '@/hooks/usePhrase';
 
 import { useState } from 'react';
@@ -35,6 +36,7 @@ export const SubmissionForm = () => {
     keywords: '',
     file: null as File | null
   });
+  const [deposited, setDeposited] = useState<{ title: string; message: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmsAuthorship, setConfirmsAuthorship] = useState(false);
 
@@ -136,14 +138,13 @@ export const SubmissionForm = () => {
         throw error;
       }
 
-      toast({
-        title: successTitle,
-        description: isStaff
-          ? "Il est en ligne dans la bibliothèque."
-          : request
-            ? "Après validation, il sera publié et la personne qui le cherchait sera prévenue."
-            : "Il sera visible après validation. Suivez-le dans votre tableau de bord.",
-      });
+      const message = isStaff
+        ? "Il est en ligne dans la bibliothèque."
+        : request
+          ? "Après validation, il sera publié et la personne qui le cherchait sera prévenue."
+          : "Il sera visible après validation. Suivez-le dans votre tableau de bord.";
+      toast({ title: successTitle });
+      setDeposited({ title: formData.title, message });
 
       if (requestId) setSearchParams({ tab: 'submit' });
 
@@ -229,6 +230,7 @@ export const SubmissionForm = () => {
           {request.details && <p className="mt-2 whitespace-pre-wrap break-words">{request.details}</p>}
         </div>
       )}
+      {deposited && <DepotReussi {...deposited} onClose={() => setDeposited(null)} />}
       <Card className="border-0 bg-white">
         <CardHeader className="text-center pb-8">
           <CardTitle className="text-3xl font-bold text-academic-navy flex items-center justify-center gap-3">

@@ -1,3 +1,4 @@
+import { Bonhomme } from '@/components/bonhommes/Bonhomme';
 import { usePhrase } from '@/hooks/usePhrase';
 import { AuthorLink } from '@/components/AuthorLink';
 import { useMemberNames } from '@/hooks/useMemberNames';
@@ -353,7 +354,7 @@ export const DocumentLibrary = () => {
 
       {sortedDocuments.length === 0 && (
         <div className="text-center py-12">
-          <Book className="h-16 w-16 text-academic-slate mx-auto mb-4" />
+          <Bonhomme nom="nina" base="cherche" className="mb-4 h-40" />
           <h3 className="text-xl text-academic-navy mb-2">{emptyTitle}</h3>
           <p className="text-academic-slate">
             {!isApproved && !hasFilters ? 'Vous n’avez pas encore déposé de document.' : 'Essayez un autre filtre, ou soyez le premier à déposer un travail sur ce sujet.'}

@@ -1,0 +1,75 @@
+/* Petits lecteurs : une pose par attribut data-pose, des mouvements courts et légers. */
+.bonhomme { position: relative; display: inline-block; aspect-ratio: 80 / 119; line-height: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+.bonhomme svg { display: block; cursor: pointer; }
+.bonhomme[data-assis] .bh-jambes { pointer-events: none; }
+.bonhomme svg g { transform-box: view-box; }
+
+.bh-bras-g, .bh-bras-d { transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
+.bh-bras-g { transform-origin: 25px 55px; }
+.bh-bras-d { transform-origin: 55px 55px; }
+.bh-tout { transform-origin: 40px 118px; }
+.bh-corps { transform-origin: 40px 90px; animation: bh-souffle 3.2s ease-in-out infinite; }
+.bh-tete { transform-origin: 40px 46px; transform: rotate(var(--tete, 0deg)); transition: transform .25s ease-out; }
+.bh-pupilles { transform: translate(var(--ox, 0), var(--oy, 0)); transition: transform .12s linear; }
+.bh-ouverts { transform-origin: 40px 29px; animation: bh-cligne 4.6s infinite; }
+.bh-jambe-g { transform-origin: 33px 88px; }
+.bh-jambe-d { transform-origin: 47px 88px; }
+.bh-livre, .bh-loupe, .bh-zzz, .bh-fermes, .bh-bouche { opacity: 0; transition: opacity .2s; }
+
+.bonhomme[data-assis] .bh-jambe-g { animation: bh-balance 2.4s ease-in-out infinite; }
+.bonhomme[data-assis] .bh-jambe-d { animation: bh-balance 2.4s ease-in-out -1.2s infinite; }
+
+[data-pose='salut'] .bh-bras-d { animation: bh-coucou .5s ease-in-out .3s 4 alternate; }
+[data-pose='gratte'] .bh-bras-d { animation: bh-gratte .22s linear .3s 8 alternate; }
+[data-pose='gratte'] .bh-tete { transform: rotate(9deg); }
+[data-pose='saut'] .bh-tout, [data-pose='bravo'] .bh-tout { animation: bh-saut .55s cubic-bezier(.3, 0, .6, 1) infinite; }
+[data-pose='danse'] .bh-tout { animation: bh-danse .5s ease-in-out infinite alternate; }
+[data-pose='danse'] .bh-bras-g { animation: bh-danse-g .5s ease-in-out infinite alternate; }
+[data-pose='danse'] .bh-bras-d { animation: bh-danse-d .5s ease-in-out infinite alternate; }
+[data-pose='etire'] .bh-tout { animation: bh-etire 1.4s ease-in-out; }
+[data-pose='lire'] .bh-livre { opacity: 1; }
+[data-pose='lire'] .bh-tete { transform: rotate(-3deg) translateY(2px); }
+[data-pose='lire'] .bh-pupilles { animation: bh-lecture 1.6s ease-in-out infinite; }
+[data-pose='cherche'] .bh-loupe { opacity: 1; }
+[data-pose='cherche'] .bh-corps { animation: bh-cherche 1.3s ease-in-out infinite alternate; }
+[data-pose='hausse'] .bh-tete { transform: rotate(-11deg); }
+[data-pose='pointe'] .bh-corps { animation: bh-cherche .6s ease-in-out infinite alternate; }
+[data-pose='dort'] .bh-tete { transform: rotate(13deg) translateY(3px); }
+[data-pose='dort'] .bh-ouverts, [data-pose='cache'] .bh-ouverts { opacity: 0; animation: none; }
+[data-pose='dort'] .bh-fermes, [data-pose='cache'] .bh-fermes { opacity: 1; }
+[data-pose='dort'] .bh-zzz { opacity: 1; animation: bh-flotte 2.4s ease-in-out infinite; }
+[data-pose='bravo'] .bh-bouche, [data-pose='saut'] .bh-bouche, [data-pose='etire'] .bh-bouche { opacity: 1; }
+[data-pose='bravo'] .bh-sourire, [data-pose='saut'] .bh-sourire, [data-pose='etire'] .bh-sourire { opacity: 0; }
+[data-pose='marche'] .bh-jambe-g { animation: bh-pas .38s ease-in-out infinite alternate; }
+[data-pose='marche'] .bh-jambe-d { animation: bh-pas .38s ease-in-out -.38s infinite alternate; }
+[data-pose='marche'] .bh-bras-g { animation: bh-pas .38s ease-in-out -.38s infinite alternate; }
+[data-pose='marche'] .bh-bras-d { animation: bh-pas .38s ease-in-out infinite alternate; }
+
+.dark .bh-zzz { stroke: #ffc93c; }
+/* Sur fond sombre, un liseré détache les cheveux et les habits foncés. */
+.dark .bonhomme svg { filter: drop-shadow(0 0 1px rgb(255 255 255 / .75)); }
+/* Hors de l'écran, tout s'arrête : le téléphone n'a rien à calculer. */
+.bonhomme[data-visible='false'] * { animation-play-state: paused !important; }
+
+.bonhomme-bulle {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 10; transform: translateX(-50%);
+  width: max-content; max-width: 11rem; padding: .45rem .8rem; border-radius: .2rem .9rem .2rem .9rem;
+  background: #fff; color: #1e2a5e; border: 2px solid #1e2a5e; font-size: .85rem; font-weight: 600; line-height: 1.25; text-align: center;
+  animation: bh-bulle .25s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+@keyframes bh-souffle { 50% { transform: scaleY(1.018); } }
+@keyframes bh-cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes bh-balance { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes bh-coucou { from { transform: rotate(-138deg); } to { transform: rotate(-172deg); } }
+@keyframes bh-gratte { from { transform: rotate(-192deg); } to { transform: rotate(-202deg); } }
+@keyframes bh-saut { 0%, 100% { transform: scaleY(.94); } 45% { transform: translateY(-15px); } }
+@keyframes bh-danse { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes bh-danse-g { from { transform: rotate(125deg); } to { transform: rotate(40deg); } }
+@keyframes bh-danse-d { from { transform: rotate(-40deg); } to { transform: rotate(-125deg); } }
+@keyframes bh-etire { 40%, 70% { transform: scaleY(1.07); } }
+@keyframes bh-lecture { 0%, 100% { transform: translate(-1.6px, 1.8px); } 50% { transform: translate(1.6px, 1.8px); } }
+@keyframes bh-cherche { from { transform: rotate(-3deg); } to { transform: rotate(5deg); } }
+@keyframes bh-flotte { from { transform: translateY(5px); opacity: 0; } 50% { opacity: 1; } to { transform: translateY(-7px); opacity: 0; } }
+@keyframes bh-pas { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes bh-bulle { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
