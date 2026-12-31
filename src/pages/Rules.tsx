@@ -57,7 +57,8 @@ const Rules = () => {
           </p>
           <p>
             Vous pouvez le retirer à tout moment depuis votre tableau de bord. Les copies déjà téléchargées par des
-            membres ne peuvent pas être rappelées. Les règles du site interdisent de les diffuser sans votre accord. Une copie
+            membres ne peuvent pas être rappelées. Elles portent le nom du membre qui les a obtenues, sauf si votre PDF est verrouillé, et les
+            règles du site interdisent de les diffuser sans votre accord. Une copie
             de sauvegarde peut aussi subsister chez le responsable du site, pendant 30 jours au plus.
           </p>
         </Section>
@@ -94,6 +95,10 @@ const Rules = () => {
           <p>
             Les membres validés voient votre nom, votre photo, votre profil, vos travaux publiés et vos messages. Votre adresse e-mail
             n'est visible que par les administrateurs. Les intervenants peuvent lire les travaux en attente.
+          </p>
+          <p>
+            Quand vous ouvrez ou téléchargez le travail d'un autre, votre nom, une référence de votre compte et la date
+            sont inscrits au bas des pages. Toute personne qui reçoit cette copie peut donc les lire.
           </p>
           <p>
             Le site repose sur deux prestataires : Supabase, pour les comptes et les fichiers, et Vercel, pour

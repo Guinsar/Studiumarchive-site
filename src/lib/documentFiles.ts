@@ -1,3 +1,4 @@
+import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
 const PUBLIC_DOCUMENTS_MARKER = '/storage/v1/object/public/documents/';
@@ -24,36 +25,51 @@ export const getDocumentStoragePath = (fileUrl: string) => {
   }
 };
 
-export const createDocumentSignedUrl = async (fileUrl: string, downloadName?: string) => {
+/**
+ * Rend le PDF tel que le membre le reçoit : son nom et la date au bas de chaque page.
+ * L'auteur récupère son fichier sans mention, et un PDF verrouillé est rendu tel quel.
+ */
+export const fetchDocumentCopy = async (fileUrl: string) => {
   const path = getDocumentStoragePath(fileUrl);
   if (!path) throw new Error('invalid_document_file_path');
 
-  const { data, error } = await supabase.storage
-    .from('documents')
-    .createSignedUrl(path, 60, downloadName ? { download: downloadName } : undefined);
-
+  const [{ data: file, error }, { data: auth }] = await Promise.all([
+    supabase.storage.from('documents').download(path),
+    supabase.auth.getSession(),
+  ]);
   if (error) throw error;
-  if (!data?.signedUrl) throw new Error('document_signed_url_unavailable');
-  return data.signedUrl;
-};
+  const bytes = await file.arrayBuffer();
+  const original = new Blob([bytes], { type: 'application/pdf' });
+  const user = auth.session?.user;
+  if (!user) throw new Error('not_signed_in');
+  if (path.startsWith(`${user.id}/`)) return { blob: original, stamped: false };
 
-const downloadDocumentFile = async (fileUrl: string, title: string) => {
-  const filename = title.toLowerCase().endsWith('.pdf') ? title : `${title}.pdf`;
-  const signedUrl = await createDocumentSignedUrl(fileUrl, filename);
-  const link = document.createElement('a');
-  link.href = signedUrl;
-  link.download = filename;
-  link.rel = 'noopener';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  const [{ stampPdf }, { data: profile }] = await Promise.all([
+    import('@/lib/pdfStamp'),
+    supabase.from('public_profiles').select('full_name').eq('id', user.id).maybeSingle(),
+  ]);
+  try {
+    const stamped = await stampPdf(bytes, { id: user.id, name: profile?.full_name ?? '' });
+    return { blob: new Blob([stamped as BlobPart], { type: 'application/pdf' }), stamped: true };
+  } catch (stampError) {
+    console.error('Unable to stamp this PDF:', stampError);
+    return { blob: original, stamped: false };
+  }
 };
-
 
 /** Télécharge un document et compte le téléchargement (une fois par membre, côté base). */
 export const downloadDocument = async (doc: { id: string; title: string; file_url: string | null }) => {
   if (!doc.file_url) throw new Error('document_without_file');
-  await downloadDocumentFile(doc.file_url, doc.title);
+  const { blob, stamped } = await fetchDocumentCopy(doc.file_url);
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = doc.title.toLowerCase().endsWith('.pdf') ? doc.title : `${doc.title}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  if (stamped) toast({ title: 'Copie téléchargée', description: 'Votre nom et la date figurent au bas des pages.' });
+
   const { error } = await supabase.rpc('increment_document_downloads', { _document_id: doc.id });
   if (error) console.error('Error incrementing document downloads:', error);
 };

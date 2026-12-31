@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { memberReference } from '@/lib/memberReference';
 import { usePendingMembers } from '@/hooks/usePendingMembers';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -193,6 +194,7 @@ export const MemberApprovalPanel = () => {
                   </Badge>
                 </div>
                 <p className="text-sm text-academic-slate truncate">{member.email || 'Adresse non renseignée'}</p>
+                <p className="text-sm text-academic-slate">Réf. {memberReference(member.id)}</p>
                 {member.institution && <p className="text-sm text-academic-slate">{member.institution}</p>}
                 {approved && member.approval?.approved_at && (
                   <p className="text-xs text-academic-slate mt-1">

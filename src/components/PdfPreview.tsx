@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ExternalLink, FileText, Maximize2, Minimize2 } from 'lucide-react';
-import { createDocumentSignedUrl } from '@/lib/documentFiles';
+import { fetchDocumentCopy } from '@/lib/documentFiles';
 
 interface PdfPreviewProps {
   fileUrl: string;
@@ -21,23 +21,8 @@ export const PdfPreview = ({ fileUrl, title, trigger }: PdfPreviewProps) => {
     () => navigator.pdfViewerEnabled === false || window.matchMedia('(pointer: coarse)').matches,
   );
 
-  const openFile = async () => {
-    // L'onglet doit s'ouvrir pendant le clic, sinon le navigateur le bloque.
-    const tab = window.open('', '_blank');
-    try {
-      const url = await createDocumentSignedUrl(fileUrl);
-      if (tab) {
-        tab.opener = null;
-        tab.location.href = url;
-      } else window.location.href = url;
-    } catch {
-      tab?.close();
-      setError(true);
-    }
-  };
-
   useEffect(() => {
-    if (!isOpen || isPhone) return;
+    if (!isOpen) return;
 
     let cancelled = false;
     let objectUrl: string | null = null;
@@ -47,10 +32,7 @@ export const PdfPreview = ({ fileUrl, title, trigger }: PdfPreviewProps) => {
 
     const loadPreview = async () => {
       try {
-        const signedUrl = await createDocumentSignedUrl(fileUrl);
-        const response = await fetch(signedUrl);
-        if (!response.ok) throw new Error('document_preview_unavailable');
-        const blob = new Blob([await response.arrayBuffer()], { type: 'application/pdf' });
+        const { blob } = await fetchDocumentCopy(fileUrl);
         objectUrl = URL.createObjectURL(blob);
         if (cancelled) {
           URL.revokeObjectURL(objectUrl);
@@ -67,9 +49,10 @@ export const PdfPreview = ({ fileUrl, title, trigger }: PdfPreviewProps) => {
     void loadPreview();
     return () => {
       cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      // L'onglet ouvert depuis un téléphone peut encore lire ce fichier.
+      if (objectUrl) setTimeout(URL.revokeObjectURL, 10 * 60_000, objectUrl);
     };
-  }, [isOpen, isPhone, fileUrl]);
+  }, [isOpen, fileUrl]);
 
   const defaultTrigger = (
     <Button>
@@ -103,15 +86,22 @@ export const PdfPreview = ({ fileUrl, title, trigger }: PdfPreviewProps) => {
         <div className={`${isPhone ? 'h-auto' : isFullscreen ? 'h-[calc(95vh-80px)]' : 'h-[70vh]'} w-full`}>
           {isPhone && (
             <div className="p-6 text-center">
-              <p className="mb-4 text-academic-slate">Le PDF s'ouvre dans un nouvel onglet, avec le lecteur de votre appareil.</p>
-              <Button onClick={openFile}>
-                <ExternalLink className="h-4 w-4 mr-2" /> Lire le PDF
-              </Button>
+              <p className="mb-4 text-academic-slate">Le PDF s'ouvre dans un nouvel onglet, avec le lecteur de votre appareil. Si le travail n'est pas de vous, votre nom et la date figurent au bas des pages.</p>
+              {previewUrl && (
+                <div className="flex flex-col gap-3">
+                  <a href={previewUrl} target="_blank" rel="noopener" className={buttonVariants()}>
+                    <ExternalLink className="h-4 w-4 mr-2" /> Lire le PDF
+                  </a>
+                  <a href={previewUrl} download={`${title}.pdf`} className={buttonVariants({ variant: 'outline' })}>
+                    Enregistrer si rien ne s'ouvre
+                  </a>
+                </div>
+              )}
             </div>
           )}
           {loading && <p className="p-6 text-sm text-muted-foreground">Chargement du PDF...</p>}
           {error && <p className="p-6 text-sm text-muted-foreground">Impossible de charger ce PDF.</p>}
-          {previewUrl && (
+          {previewUrl && !isPhone && (
             <iframe
               src={`${previewUrl}#toolbar=1&navpanes=0&scrollbar=1`}
               className="w-full h-full border-0"
