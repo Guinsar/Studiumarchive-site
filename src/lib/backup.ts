@@ -51,7 +51,7 @@ export const createBackup = async (onProgress: (done: number, total: number) => 
   const documents = data.documents as { id: string; title: string; file_url: string | null; user_id: string; [key: string]: unknown }[];
   const names = new Map(data.profiles.map((profile) => [profile.id, profile.full_name]));
   const missing: string[] = [];
-  const lines = [['Titre', 'Auteur', 'Type', 'Domaine', 'Niveau', 'Établissement', 'Année', 'État', 'Déposé le', 'Fichier'].map(escapeCsv).join(';')];
+  const lines = [['Titre', 'Auteur', 'Type', 'Matière', 'Sujet', 'Session', 'Domaine', 'Niveau', 'Établissement', 'Année', 'État', 'Déposé le', 'Fichier'].map(escapeCsv).join(';')];
 
   for (const [index, doc] of documents.entries()) {
     onProgress(index, documents.length);
@@ -65,7 +65,7 @@ export const createBackup = async (onProgress: (done: number, total: number) => 
       }
     }
     if (!file) missing.push(doc.title);
-    lines.push([doc.title, names.get(doc.user_id), doc.work_type, doc.domain, doc.level, doc.institution, doc.year, doc.status, doc.created_at, file || 'PDF manquant']
+    lines.push([doc.title, names.get(doc.user_id), doc.work_type, doc.course, doc.assignment, doc.exam_session, doc.domain, doc.level, doc.institution, doc.year, doc.status, doc.created_at, file || 'PDF manquant']
       .map((value) => escapeCsv(value == null ? '' : String(value))).join(';'));
   }
   onProgress(documents.length, documents.length);

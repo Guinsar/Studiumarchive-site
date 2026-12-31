@@ -12,6 +12,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { DocumentRating } from '@/components/DocumentRating';
 import { DocumentComments } from '@/components/DocumentComments';
 import { FavoriteButton } from '@/components/FavoriteButton';
+import { SubjectBlock } from '@/components/SubjectBlock';
 import { PdfPreview } from '@/components/PdfPreview';
 import { SocialShare } from '@/components/SocialShare';
 import { ClickableTag } from '@/components/ClickableTag';
@@ -224,10 +225,12 @@ const DocumentPage = () => {
                     </p>
                   </div>
                 )}
+                <SubjectBlock doc={doc} />
                 {doc.description && <p className="text-academic-slate">{doc.description}</p>}
 
                 <div className="flex flex-wrap gap-2">
                   {doc.work_type && <ClickableTag tag={doc.work_type} variant="type" />}
+                  {doc.course && <ClickableTag tag={doc.course} variant="course" />}
                   <ClickableTag tag={doc.domain} variant="domain" />
                   <ClickableTag tag={doc.level} variant="level" />
                   {doc.keywords?.map((k) => <ClickableTag key={k} tag={k} />)}

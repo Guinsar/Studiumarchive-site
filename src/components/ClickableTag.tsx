@@ -24,6 +24,7 @@ export const ClickableTag = ({ tag, onClick, variant = 'default', className }: C
     default: 'border-slate-300 text-slate-600 hover:bg-slate-100 hover:border-slate-400',
     domain: 'bg-academic-blue/10 text-academic-blue hover:bg-academic-blue/20 border-transparent',
     level: 'bg-academic-blue/10 text-academic-blue hover:bg-academic-blue/20 border-transparent',
+    course: 'bg-[#1e2a5e] text-white hover:bg-[#1e3a8a] border-transparent',
     type: 'bg-[#ffc93c] text-[#1e2a5e] hover:bg-[#ffd666] border-transparent',
   };
 

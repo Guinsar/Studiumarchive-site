@@ -16,6 +16,8 @@ import { FavoriteButton } from './FavoriteButton';
 import { PdfPreview } from './PdfPreview';
 import { SocialShare } from './SocialShare';
 import { ClickableTag } from './ClickableTag';
+import { useSubjectsReady } from '@/hooks/useSubjectsReady';
+import { LAW_COURSES } from '@/lib/subjects';
 import { downloadDocument } from '@/lib/documentFiles';
 import { toast } from '@/hooks/use-toast';
 
@@ -24,6 +26,7 @@ export const SearchSection = () => {
     query: '',
     author: '',
     institution: '',
+    course: '',
     domain: '',
     level: '',
     yearFrom: '',
@@ -31,10 +34,11 @@ export const SearchSection = () => {
     minRating: ''
   });
 
+  const subjectsReady = useSubjectsReady();
   const { results, loading, searched, search, reset } = useSearch();
 
   const handleSearch = () => {
-    search(searchFilters);
+    search(searchFilters, subjectsReady);
   };
 
   const handleReset = () => {
@@ -42,6 +46,7 @@ export const SearchSection = () => {
       query: '',
       author: '',
       institution: '',
+      course: '',
       domain: '',
       level: '',
       yearFrom: '',
@@ -114,7 +119,7 @@ export const SearchSection = () => {
                   id="query"
                   value={searchFilters.query}
                   onChange={(e) => setSearchFilters({ ...searchFilters, query: e.target.value })}
-                  placeholder="Rechercher dans les titres, descriptions, mots-clés..."
+                  placeholder="Titre, sujet, matière, mot-clé…"
                   className="border-slate-300 focus:border-indigo-600 pl-10"
                 />
                 <Search className="h-4 w-4 text-academic-slate absolute left-3 top-1/2 transform -translate-y-1/2" />
@@ -147,6 +152,25 @@ export const SearchSection = () => {
                   className="border-slate-300 focus:border-indigo-600"
                 />
               </div>
+
+              {subjectsReady && (
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="course" className="text-academic-navy font-medium">
+                    Matière
+                  </Label>
+                  <Input
+                    id="course"
+                    list="search-courses"
+                    value={searchFilters.course}
+                    onChange={(e) => setSearchFilters({ ...searchFilters, course: e.target.value })}
+                    placeholder="Droit administratif, droit pénal…"
+                    className="border-slate-300 focus:border-indigo-600"
+                  />
+                  <datalist id="search-courses">
+                    {LAW_COURSES.map((course) => <option key={course} value={course} />)}
+                  </datalist>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="domain" className="text-academic-navy font-medium">
@@ -303,6 +327,11 @@ export const SearchSection = () => {
                             )}
                           </div>
 
+                          {doc.assignment && (
+                            <p className="mb-3 line-clamp-2 break-words text-academic-navy">
+                              <span className="font-semibold">Sujet : </span>{doc.assignment}
+                            </p>
+                          )}
                           {doc.description && (
                             <p className="text-academic-slate mb-4 line-clamp-2">
                               {doc.description}
@@ -310,6 +339,7 @@ export const SearchSection = () => {
                           )}
 
                           <div className="flex flex-wrap gap-2 mb-4">
+                            {doc.course && <ClickableTag tag={doc.course} variant="course" />}
                             <ClickableTag 
                               tag={doc.domain} 
                               variant="domain" 

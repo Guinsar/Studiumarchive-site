@@ -3,6 +3,7 @@ import { usePhrase } from '@/hooks/usePhrase';
 import { AuthorLink } from '@/components/AuthorLink';
 import { useMemberNames } from '@/hooks/useMemberNames';
 import { isPublished } from '@/lib/documentStatus';
+import { simplify } from '@/lib/subjects';
 import { WORK_TYPES, workTypeLabel } from '@/lib/workTypes';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -46,7 +47,8 @@ export const DocumentLibrary = () => {
   const selectedDomain = searchParams.get('domaine') || 'all';
   const selectedLevel = searchParams.get('niveau') || 'all';
   const selectedType = searchParams.get('type') || 'all';
-  const hasFilters = !!searchQuery || selectedType !== 'all' || selectedDomain !== 'all' || selectedLevel !== 'all';
+  const selectedCourse = searchParams.get('matiere') || 'all';
+  const hasFilters = !!searchQuery || selectedCourse !== 'all' || selectedType !== 'all' || selectedDomain !== 'all' || selectedLevel !== 'all';
 
   const setFilter = (name: string, value: string) => {
     setSearchParams((previous) => {
@@ -86,12 +88,16 @@ export const DocumentLibrary = () => {
     const domainMatch = selectedDomain === 'all' || doc.domain === selectedDomain;
     const levelMatch = selectedLevel === 'all' || doc.level === selectedLevel;
     const searchMatch = !searchQuery || 
-      doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.keywords?.some(k => k.toLowerCase().includes(searchQuery.toLowerCase()));
+      [doc.title, doc.description, doc.course, doc.assignment, ...(doc.keywords ?? [])]
+        .some((text) => text && simplify(text).includes(simplify(searchQuery)));
+    const courseMatch = selectedCourse === 'all' || simplify(doc.course ?? '') === simplify(selectedCourse);
     const typeMatch = selectedType === 'all' || doc.work_type === selectedType;
-    return typeMatch && domainMatch && levelMatch && searchMatch;
+    return courseMatch && typeMatch && domainMatch && levelMatch && searchMatch;
   });
+
+  // Seulement les matières qui ont au moins un travail.
+  const courses = [...new Map(documents.filter((doc) => doc.course).map((doc) => [simplify(doc.course!), doc.course!])).values()]
+    .sort((a, b) => a.localeCompare(b, 'fr'));
 
   const sortedDocuments = [...filteredDocuments].sort((a, b) => {
     switch (sortBy) {
@@ -147,7 +153,18 @@ export const DocumentLibrary = () => {
       
       <p className="mb-6 font-display text-xl text-academic-navy">{intro}</p>
 
-      <div className="grid gap-4 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`grid gap-4 mb-8 sm:grid-cols-2 ${courses.length ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+        {courses.length > 0 && (
+          <Select value={courses.find((course) => simplify(course) === simplify(selectedCourse)) ?? 'all'} onValueChange={(value) => setFilter('matiere', value)}>
+            <SelectTrigger aria-label="Matière" className="border-slate-300">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-white">
+              <SelectItem value="all">Toutes les matières</SelectItem>
+              {courses.map((course) => <SelectItem key={course} value={course}>{course}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        )}
         <div>
           <Select value={selectedType} onValueChange={(value) => setFilter('type', value)}>
             <SelectTrigger aria-label="Type de travail" className="border-slate-300">
@@ -212,6 +229,7 @@ export const DocumentLibrary = () => {
           <span>
             {sortedDocuments.length} résultat{sortedDocuments.length > 1 ? 's' : ''}
             {searchQuery && ` pour « ${searchQuery} »`}
+            {selectedCourse !== 'all' && ` · ${selectedCourse}`}
             {selectedType !== 'all' && ` · ${workTypeLabel(selectedType)}`}
             {selectedDomain !== 'all' && ` · ${selectedDomain}`}
             {selectedLevel !== 'all' && ` · ${selectedLevel}`}
@@ -256,6 +274,11 @@ export const DocumentLibrary = () => {
                     )}
                   </div>
 
+                  {doc.assignment && (
+                    <p className="mb-3 line-clamp-2 break-words text-academic-navy">
+                      <span className="font-semibold">Sujet : </span>{doc.assignment}
+                    </p>
+                  )}
                   {doc.description && (
                     <p className="text-academic-slate mb-4 line-clamp-2">
                       {doc.description}
@@ -264,6 +287,7 @@ export const DocumentLibrary = () => {
 
                   <div className="flex flex-wrap gap-2 mb-4">
                     {doc.work_type && <ClickableTag tag={doc.work_type} variant="type" />}
+                    {doc.course && <ClickableTag tag={doc.course} variant="course" />}
                     <ClickableTag 
                       tag={doc.domain} 
                       variant="domain" 

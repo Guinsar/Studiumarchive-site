@@ -10,6 +10,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Constants } from '@/integrations/supabase/types';
+import { SubjectFields } from '@/components/SubjectFields';
+import { useSubjectsReady } from '@/hooks/useSubjectsReady';
+import { EMPTY_SUBJECT, subjectColumns } from '@/lib/subjects';
 import { WORK_TYPES, workTypeLabel } from '@/lib/workTypes';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -25,6 +28,8 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [subject, setSubject] = useState(EMPTY_SUBJECT);
+  const subjectsReady = useSubjectsReady();
   const [file, setFile] = useState<File | null>(null);
   
   const [formData, setFormData] = useState({
@@ -71,6 +76,7 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
         keywords: formData.keywords ? formData.keywords.split(',').map(k => k.trim()) : null,
         file_url: fileUrl,
         user_id: user.id,
+        ...(subjectsReady ? subjectColumns(subject, formData.workType) : {}),
       };
       let { error } = await supabase.from('documents').insert({ ...record, work_type: formData.workType || null });
       // Base pas encore mise à jour : l'ajout passe quand même, sans le type.
@@ -95,6 +101,7 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
         year: new Date().getFullYear().toString(),
         keywords: '',
       });
+      setSubject(EMPTY_SUBJECT);
       setFile(null);
       setOpen(false);
       onDocumentAdded();
@@ -227,6 +234,16 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
               />
             </div>
           </div>
+
+          {subjectsReady && (
+            <SubjectFields
+              idPrefix="official"
+              value={subject}
+              onChange={setSubject}
+              workType={formData.workType}
+              domain={formData.domain}
+            />
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="keywords">Mots-clés (séparés par des virgules)</Label>

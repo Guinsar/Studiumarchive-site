@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { WorkTypeSelect } from '@/components/WorkTypeSelect';
+import { SubjectBlock } from '@/components/SubjectBlock';
 import { PdfPreview } from '@/components/PdfPreview';
 import { toast } from '@/hooks/use-toast';
 import { useMemberNames } from '@/hooks/useMemberNames';
@@ -60,6 +61,8 @@ export const ReviewPanel = ({ documents, onReviewed }: ReviewPanelProps) => {
               </p>
               {doc.description && <p className="text-sm text-academic-slate mt-2 line-clamp-3">{doc.description}</p>}
             </div>
+
+            <SubjectBlock doc={doc} />
 
             <WorkTypeSelect
               documentId={doc.id}

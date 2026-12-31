@@ -41,6 +41,7 @@ const Rules = () => {
           <ul>
             <li>Des travaux dont vous êtes l'auteur. Pour un travail de groupe, il faut l'accord de tous les coauteurs.</li>
             <li>Des travaux qui citent leurs sources. Les textes recopiés sans mention de leur auteur sont refusés.</li>
+            <li>Pas de devoir en cours : attendez que toutes les copies soient rendues avant de déposer la vôtre.</li>
             <li>Pas de cours, de livre ou d'article écrit par quelqu'un d'autre, sauf avec son autorisation.</li>
             <li>
               Pas d'informations privées sur d'autres personnes : retirez les numéros de téléphone, adresses, cartes

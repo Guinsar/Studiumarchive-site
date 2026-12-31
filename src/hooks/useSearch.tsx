@@ -2,6 +2,7 @@ import { isPublished } from '@/lib/documentStatus';
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { cleanCourse } from '@/lib/subjects';
 import type { Database } from '@/integrations/supabase/types';
 
 type Document = Database['public']['Tables']['documents']['Row'];
@@ -10,6 +11,7 @@ export interface SearchFilters {
   query: string;
   author: string;
   institution: string;
+  course: string;
   domain: string;
   level: string;
   yearFrom: string;
@@ -23,7 +25,7 @@ export const useSearch = () => {
   const [searched, setSearched] = useState(false);
   const { toast } = useToast();
 
-  const search = async (filters: SearchFilters) => {
+  const search = async (filters: SearchFilters, withSubjects: boolean) => {
     setLoading(true);
     setSearched(true);
 
@@ -36,7 +38,12 @@ export const useSearch = () => {
       // Les virgules, parenthèses et accolades font partie de la syntaxe du filtre : on les retire.
       const term = filters.query.replace(/[%_,(){}"\\]/g, ' ').replace(/\s+/g, ' ').trim();
       if (term) {
-        query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%,keywords.cs.{${term}}`);
+        const subjectFilter = withSubjects ? `,course.ilike.%${term}%,assignment.ilike.%${term}%` : '';
+        query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%,keywords.cs.{${term}}${subjectFilter}`);
+      }
+
+      if (withSubjects && filters.course) {
+        query = query.ilike('course', `%${cleanCourse(filters.course)}%`);
       }
 
       // Institution filter

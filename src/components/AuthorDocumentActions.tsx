@@ -14,6 +14,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Constants, type Database } from '@/integrations/supabase/types';
 import { deleteOwnDocument } from '@/lib/documentFiles';
 import { useMembershipStatus } from '@/hooks/useMembershipStatus';
+import { SubjectFields } from '@/components/SubjectFields';
+import { subjectColumns } from '@/lib/subjects';
 import { WORK_TYPES, isCitable, workTypeLabel } from '@/lib/workTypes';
 import { describeSubmissionError, preparePdf } from '@/lib/submission';
 
@@ -35,6 +37,12 @@ const toForm = (doc: Document) => ({
   keywords: (doc.keywords ?? []).join(', '),
 });
 
+const toSubject = (doc: Document) => ({
+  course: doc.course ?? '',
+  assignment: doc.assignment ?? '',
+  examSession: doc.exam_session ?? '',
+});
+
 const selectClass = 'w-full px-3 py-2 border rounded-md bg-background text-sm';
 
 /** Corriger ou retirer un travail, réservé à son auteur. */
@@ -42,11 +50,13 @@ export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocume
   const [open, setOpen] = useState(false);
   const { isStaff } = useMembershipStatus();
   const [form, setForm] = useState(() => toForm(doc));
+  const [subject, setSubject] = useState(() => toSubject(doc));
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
   const openDialog = () => {
     setForm(toForm(doc));
+    setSubject(toSubject(doc));
     setFile(null);
     setOpen(true);
   };
@@ -85,6 +95,8 @@ export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocume
           level: form.level,
           description: form.description.trim() || null,
           keywords: form.keywords.split(',').map((keyword) => keyword.trim()).filter(Boolean),
+          // Absent tant que la base ne connaît pas les sujets.
+          ...(doc.course !== undefined ? subjectColumns(subject, form.workType) : {}),
           ...(newPath ? { file_url: newPath } : {}),
         })
         .eq('id', doc.id);
@@ -189,6 +201,9 @@ export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocume
                 {Constants.public.Enums.level_type.map((level) => <option key={level}>{level}</option>)}
               </select>
             </div>
+            {doc.course !== undefined && (
+              <SubjectFields idPrefix="edit-subject" value={subject} onChange={setSubject} workType={form.workType} domain={form.domain} />
+            )}
             <div className="space-y-1"><Label htmlFor="edit-description">Description</Label><Textarea {...field('description')} rows={4} /></div>
             <div className="space-y-1"><Label htmlFor="edit-keywords">Mots-clés, séparés par des virgules</Label><Input {...field('keywords')} /></div>
             <div className="space-y-1">

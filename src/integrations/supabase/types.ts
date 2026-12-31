@@ -446,6 +446,9 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
           views_count: number | null
+          assignment: string | null
+          course: string | null
+          exam_session: string | null
           work_type: string | null
           year: number | null
         }
@@ -475,6 +478,9 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
           views_count?: number | null
+          assignment?: string | null
+          course?: string | null
+          exam_session?: string | null
           work_type?: string | null
           year?: number | null
         }
@@ -503,6 +509,9 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
           views_count?: number | null
+          assignment?: string | null
+          course?: string | null
+          exam_session?: string | null
           work_type?: string | null
           year?: number | null
         }

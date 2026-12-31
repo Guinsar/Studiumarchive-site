@@ -15,6 +15,9 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useMembershipStatus } from '@/hooks/useMembershipStatus';
+import { SubjectFields } from '@/components/SubjectFields';
+import { useSubjectsReady } from '@/hooks/useSubjectsReady';
+import { EMPTY_SUBJECT, subjectColumns } from '@/lib/subjects';
 import { WORK_TYPES, workTypeLabel } from '@/lib/workTypes';
 import { describeSubmissionError, preparePdf } from '@/lib/submission';
 import type { Database } from '@/integrations/supabase/types';
@@ -36,6 +39,8 @@ export const SubmissionForm = () => {
     keywords: '',
     file: null as File | null
   });
+  const [subject, setSubject] = useState(EMPTY_SUBJECT);
+  const subjectsReady = useSubjectsReady();
   const [deposited, setDeposited] = useState<{ title: string; message: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmsAuthorship, setConfirmsAuthorship] = useState(false);
@@ -125,6 +130,7 @@ export const SubmissionForm = () => {
         user_id: user.id,
         file_url: fileName,
         ...(request ? { request_id: request.id } : {}),
+        ...(subjectsReady ? subjectColumns(subject, formData.workType) : {}),
       };
       let { error } = await supabase.from('documents').insert({ ...record, work_type: formData.workType });
       // Base pas encore mise à jour : le dépôt passe quand même, sans le type.
@@ -150,6 +156,7 @@ export const SubmissionForm = () => {
 
       // Reset form
       setConfirmsAuthorship(false);
+      setSubject(EMPTY_SUBJECT);
       setFormData({
         title: '',
         institution: '',
@@ -340,6 +347,19 @@ export const SubmissionForm = () => {
                   </SelectContent>
                 </Select>
               </div>
+
+              {subjectsReady && formData.workType && (
+                <div className="md:col-span-2">
+                  <SubjectFields
+                    idPrefix="subject"
+                    value={subject}
+                    onChange={setSubject}
+                    workType={formData.workType}
+                    domain={formData.domain}
+                    required
+                  />
+                </div>
+              )}
 
               <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="description" className="text-academic-navy font-medium">
