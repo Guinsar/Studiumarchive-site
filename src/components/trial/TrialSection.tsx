@@ -13,6 +13,7 @@ import { useUserRole } from '@/hooks/useUserRole';
 import { supabase } from '@/integrations/supabase/client';
 import { bestArgument, verdictOf, type Side } from '@/lib/trial';
 import { OpenTrialForm } from './OpenTrialForm';
+import { Justice } from './Justice';
 import { Balance, SIDES, VoteButtons, verdictDate } from './TrialParts';
 
 const JUGE = ['juge', 'lire', 'gratte', 'pointe'] as const;
@@ -82,6 +83,7 @@ export const TrialSection = () => {
             </div>
             <div className="bg-white px-5 py-6 text-academic-navy sm:px-10">
               <div className="mx-auto max-w-xl space-y-4">
+                <Justice pour={trial.pour} contre={trial.contre} className="h-36 sm:h-44" />
                 {!trial.ended && <VoteButtons trial={trial} disabled={action.isPending} onVote={vote} />}
                 {trial.pour !== null && trial.contre !== null
                   ? <Balance pour={trial.pour} contre={trial.contre} />

@@ -13,6 +13,8 @@ import { DocumentRating } from '@/components/DocumentRating';
 import { DocumentComments } from '@/components/DocumentComments';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { SubjectBlock } from '@/components/SubjectBlock';
+import { Tampon } from '@/components/animations/Tampon';
+import { useAuth } from '@/hooks/useAuth';
 import { PdfPreview } from '@/components/PdfPreview';
 import { SocialShare } from '@/components/SocialShare';
 import { ClickableTag } from '@/components/ClickableTag';
@@ -46,6 +48,22 @@ const DocumentPage = () => {
   const [authorName, setAuthorName] = useState<string>('Auteur inconnu');
   const [verifierName, setVerifierName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [stampedId, setStampedId] = useState<string | null>(null);
+
+  // L'auteur voit le tampon la première fois qu'il ouvre son travail publié.
+  useEffect(() => {
+    if (!doc || !user || doc.user_id !== user.id || !isPublished(doc)) return;
+    const key = `tampon-${doc.id}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, 'vu');
+    } catch {
+      return;
+    }
+    setStampedId(doc.id);
+  }, [doc, user]);
+  const stamped = !!doc && stampedId === doc.id;
 
   useEffect(() => {
     if (!id) return;
@@ -162,9 +180,12 @@ const DocumentPage = () => {
 
         {doc && (
           <article className="space-y-6">
-            <Card className="overflow-hidden rounded-[0.25rem_1.5rem_1.5rem_0.25rem] border-0 bg-white">
-              <div className="flex text-white" style={{ backgroundColor: colorFor(doc.id) }}>
-                <span aria-hidden="true" className="ml-4 w-2 shrink-0 bg-[#ffc93c]" />
+            <Card className={`overflow-hidden rounded-[0.25rem_1.5rem_1.5rem_0.25rem] border-0 bg-white ${stamped ? 'secousse' : ''}`}>
+              <div className={`relative flex text-white ${stamped ? 'pb-20 sm:pb-0' : ''}`} style={{ backgroundColor: colorFor(doc.id) }}>
+                <span aria-hidden="true" className={`ml-4 w-2 shrink-0 bg-[#ffc93c] ${stamped ? '-mb-20 sm:mb-0' : ''}`} />
+                {stamped && (
+                  <Tampon ton="clair" date={doc.reviewed_at ? new Date(doc.reviewed_at) : undefined} className="bottom-4 right-5 sm:bottom-6 sm:right-8" />
+                )}
                 <div className="min-w-0 px-5 py-8 sm:px-8 sm:py-12">
                   <h1 className="break-words text-2xl leading-snug sm:text-4xl sm:leading-tight">{doc.title}</h1>
                   <Link to={`/auteur/${doc.user_id}`} className="mt-5 inline-flex items-center gap-3 font-semibold hover:underline">

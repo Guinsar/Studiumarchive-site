@@ -235,5 +235,33 @@
 .livre-depose { animation: livre-depose .7s cubic-bezier(.5, 0, .7, 1.4) .35s backwards; }
 @keyframes livre-depose { from { transform: translateY(-7rem) rotate(-14deg); opacity: 0; } 70% { transform: none; opacity: 1; } 82% { transform: translateY(-5px); } }
 
+/* Le tampon s'abat, la fiche encaisse. */
+.tampon { transform: rotate(-9deg); animation: tampon .55s cubic-bezier(.6, 0, .9, .5) .1s backwards; }
+@keyframes tampon {
+  from { transform: rotate(14deg) scale(3.2); opacity: 0; }
+  55% { transform: rotate(-9deg) scale(.9); opacity: 1; }
+  75% { transform: rotate(-9deg) scale(1.08); }
+}
+.secousse { animation: secousse .35s ease-out .4s; }
+@keyframes secousse { 20% { transform: translateY(7px) rotate(.5deg); } 50% { transform: translateY(-3px) rotate(-.3deg); } 75% { transform: translateY(2px); } }
+
+/* La balance oscille avant de s'arrêter du côté le plus lourd. */
+.fleau { transition: transform 1.3s cubic-bezier(.3, 1.9, .45, .9); animation: fleau 1.3s cubic-bezier(.3, 1.9, .45, .9); }
+@keyframes fleau { from { transform: none; } }
+
+/* Merci et favori. */
+.rebond { animation: rebond .6s ease-out; }
+@keyframes rebond { 25% { transform: scale(.82); } 50% { transform: scale(1.28); } 75% { transform: scale(.94); } }
+.grain { opacity: 0; animation: grain .75s ease-out; }
+@keyframes grain { from { transform: none; opacity: 1; } 60% { opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(200deg) scale(.4); opacity: 0; } }
+
+/* Les étapes de l'accueil. */
+.etape-attente { opacity: 0; }
+.etape-entree { animation: etape .6s cubic-bezier(.2, .8, .3, 1) var(--delai) backwards; }
+@keyframes etape { from { transform: translateY(3rem) rotate(2deg); opacity: 0; } }
+.etape-entree .etape-numero { animation: etape-numero .5s cubic-bezier(.3, 1.6, .5, 1) calc(var(--delai) + .3s) backwards; }
+@keyframes etape-numero { from { transform: translateY(100%); opacity: 0; } }
+.sans-animation .etape-attente { opacity: 1; }
+
 /* Bouton « Arrêter les animations », ou réglage de l'appareil. */
 .sans-animation *, .sans-animation *::before, .sans-animation *::after { animation: none !important; transition: none !important; }

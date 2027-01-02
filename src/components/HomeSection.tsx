@@ -2,6 +2,7 @@ import { usePhrase } from '@/hooks/usePhrase';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Heart, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Etapes } from '@/components/Etapes';
 import { AdminReminder } from '@/components/AdminReminder';
 import { TrialBanner } from '@/components/trial/TrialBanner';
 import { Adage } from '@/components/Adage';
@@ -224,19 +225,7 @@ export const HomeSection = ({ navigation }: { navigation: React.ReactNode }) => 
       {!authLoading && !user && (
         <section>
           <h2 className="font-display text-2xl text-academic-navy">Comment ça marche</h2>
-          <ol className="mt-6 grid gap-6 md:grid-cols-3">
-            {STEPS.map((step, index) => (
-              <li key={step.title}>
-                <span className="inline-block rounded-t-lg bg-[#ffc93c] px-5 py-1 font-display text-2xl font-bold text-[#1e2a5e]" style={{ marginLeft: `${index * 2.5}rem` }}>
-                  {index + 1}
-                </span>
-                <div className="rounded-b-lg border-t-4 border-[#ffc93c] bg-white p-6">
-                  <h3 className="text-lg font-semibold text-academic-navy">{step.title}</h3>
-                  <p className="mt-1 text-academic-slate">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <Etapes steps={STEPS} />
         </section>
       )}
 

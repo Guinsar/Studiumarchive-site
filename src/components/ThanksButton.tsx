@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { HeartHandshake } from 'lucide-react';
+import { Eclat } from '@/components/animations/Eclat';
+import { useRebond } from '@/hooks/useRebond';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -34,6 +36,7 @@ export const ThanksButton = ({ documentId, authorId, count, onChanged }: ThanksB
     },
   });
 
+  const { coup, auClic } = useRebond(!!thanked);
   const toggle = useMutation({
     mutationFn: async () => {
       const { error } = thanked
@@ -63,13 +66,17 @@ export const ThanksButton = ({ documentId, authorId, count, onChanged }: ThanksB
         type="button"
         aria-pressed={thanked}
         disabled={toggle.isPending}
-        onClick={() => toggle.mutate()}
-        className={`inline-flex items-center forme-feuille gap-2 px-5 py-2.5 font-semibold transition-colors ${
+        onClick={() => {
+          auClic();
+          toggle.mutate();
+        }}
+        className={`relative inline-flex items-center forme-feuille gap-2 px-5 py-2.5 font-semibold transition-colors ${
           thanked ? 'bg-[#047857] text-white' : 'bg-[#ffc93c] text-[#1e2a5e] hover:bg-[#ffb800]'
         }`}
       >
-        <HeartHandshake className="h-5 w-5" />
+        <HeartHandshake key={coup} className={`h-5 w-5 ${coup > 0 && thanked ? 'rebond' : ''}`} />
         {thanked ? 'Vous avez dit merci' : "Merci, ça m'a aidé"}
+        <Eclat coup={thanked ? coup : 0} />
       </button>
       {total}
     </div>

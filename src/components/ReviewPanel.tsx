@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { WorkTypeSelect } from '@/components/WorkTypeSelect';
 import { SubjectBlock } from '@/components/SubjectBlock';
+import { Tampon } from '@/components/animations/Tampon';
 import { PdfPreview } from '@/components/PdfPreview';
 import { toast } from '@/hooks/use-toast';
 import { useMemberNames } from '@/hooks/useMemberNames';
@@ -22,6 +23,7 @@ interface ReviewPanelProps {
 export const ReviewPanel = ({ documents, onReviewed }: ReviewPanelProps) => {
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [stamped, setStamped] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const nameOf = useMemberNames(documents.map((doc) => doc.user_id));
 
@@ -32,14 +34,23 @@ export const ReviewPanel = ({ documents, onReviewed }: ReviewPanelProps) => {
       _status: status,
       _note: status === 'rejected' ? note.trim() : undefined,
     });
-    setBusy(false);
     if (error) {
+      setBusy(false);
       toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
       return;
     }
     setRejecting(null);
     setNote('');
-    onReviewed(doc.id, { status, review_note: status === 'rejected' ? note.trim() : null });
+    const finish = () => {
+      setBusy(false);
+      setStamped(null);
+      onReviewed(doc.id, { status, review_note: status === 'rejected' ? note.trim() : null });
+    };
+    // Le tampon reste visible un instant avant que la fiche quitte la liste.
+    if (status === 'published') {
+      setStamped(doc.id);
+      window.setTimeout(finish, 1700);
+    } else finish();
     toast({
       title: status === 'published' ? 'Travail publié' : "Travail renvoyé à l'auteur",
       description: "L'auteur est prévenu par une notification.",
@@ -51,7 +62,8 @@ export const ReviewPanel = ({ documents, onReviewed }: ReviewPanelProps) => {
   return (
     <div className="space-y-3">
       {documents.map((doc) => (
-        <Card key={doc.id} className="border-0 bg-white">
+        <Card key={doc.id} className={`relative border-0 bg-white ${stamped === doc.id ? 'secousse' : ''}`}>
+          {stamped === doc.id && <Tampon date={new Date()} className="bottom-4 right-5" />}
           <CardContent className="p-4 space-y-3">
             <div>
               <Link to={`/document/${doc.id}`} className="font-medium text-academic-navy hover:underline">{doc.title}</Link>

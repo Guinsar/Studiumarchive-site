@@ -3,6 +3,7 @@ import { Bonhomme } from '@/components/bonhommes/Bonhomme';
 import { useTrial, useTrialAction } from '@/hooks/useTrial';
 import { supabase } from '@/integrations/supabase/client';
 import { bestArgument, verdictOf } from '@/lib/trial';
+import { Justice } from './Justice';
 import { Balance, VoteButtons, verdictDate } from './TrialParts';
 
 const JUGE = ['juge', 'lire', 'gratte', 'pointe'] as const;
@@ -27,6 +28,7 @@ export const TrialBanner = () => {
           {trial.ended ? (
             <>
               <p className="mb-3 text-lg font-semibold">{verdictOf(trial.pour ?? 0, trial.contre ?? 0)}</p>
+              <Justice pour={trial.pour} contre={trial.contre} className="mb-2 h-28" />
               <Balance pour={trial.pour ?? 0} contre={trial.contre ?? 0} />
             </>
           ) : (
@@ -37,7 +39,12 @@ export const TrialBanner = () => {
                 onVote={(side) => action.mutate({ run: () => supabase.rpc('vote_trial', { _trial_id: trial.id, _side: side }) })}
               />
               {trial.my_vote
-                ? <div className="mt-4"><Balance pour={trial.pour ?? 0} contre={trial.contre ?? 0} /></div>
+                ? (
+                  <div className="mt-4">
+                    <Justice pour={trial.pour} contre={trial.contre} className="mb-2 h-28" />
+                    <Balance pour={trial.pour ?? 0} contre={trial.contre ?? 0} />
+                  </div>
+                )
                 : <p className="mt-3 text-sm">Votez pour découvrir le partage des voix. Verdict {verdictDate(trial.ends_at)}.</p>}
             </>
           )}

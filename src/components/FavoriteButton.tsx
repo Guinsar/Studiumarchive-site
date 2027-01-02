@@ -1,5 +1,7 @@
 import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Eclat } from '@/components/animations/Eclat';
+import { useRebond } from '@/hooks/useRebond';
 import { useFavorites } from '@/hooks/useFavorites';
 import { cn } from '@/lib/utils';
 
@@ -12,28 +14,34 @@ interface FavoriteButtonProps {
 export const FavoriteButton = ({ documentId, variant = 'default', className }: FavoriteButtonProps) => {
   const { isFavorite, toggleFavorite, loading } = useFavorites();
   const favorited = isFavorite(documentId);
+  const { coup, auClic } = useRebond(favorited);
+  const toggle = () => {
+    auClic();
+    toggleFavorite(documentId);
+  };
 
   if (variant === 'icon') {
     return (
       <button
-        onClick={() => toggleFavorite(documentId)}
+        onClick={toggle}
         disabled={loading}
         aria-label={favorited ? 'Retirer des favoris' : 'Ajouter aux favoris'}
         aria-pressed={favorited}
         className={cn(
-          "p-2 rounded-full transition-all duration-200 hover:scale-110",
+          "relative p-2 rounded-full transition-all duration-200 hover:scale-110",
           favorited ? "text-red-500" : "text-muted-foreground hover:text-red-400",
           className
         )}
       >
-        <Heart className={cn("h-5 w-5", favorited && "fill-current")} />
+        <Heart key={coup} className={cn("h-5 w-5", favorited && "fill-current", coup > 0 && favorited && "rebond")} />
+        <Eclat coup={favorited ? coup : 0} />
       </button>
     );
   }
 
   return (
     <Button
-      onClick={() => toggleFavorite(documentId)}
+      onClick={toggle}
       disabled={loading}
       variant="outline"
       className={cn(
@@ -44,7 +52,7 @@ export const FavoriteButton = ({ documentId, variant = 'default', className }: F
         className
       )}
     >
-      <Heart className={cn("h-4 w-4 mr-2", favorited && "fill-current")} />
+      <Heart key={coup} className={cn("h-4 w-4 mr-2", favorited && "fill-current", coup > 0 && favorited && "rebond")} />
       {favorited ? 'Favori' : 'Ajouter aux favoris'}
     </Button>
   );
