@@ -104,6 +104,7 @@ export const DocumentRating = ({ documentId, averageRating, ratingsCount }: Docu
             <button
               key={star}
               type="button"
+              aria-label={`Donner ${star} ${star > 1 ? 'étoiles' : 'étoile'} sur 5`}
               disabled={isSubmitting || !user}
               onClick={() => handleRating(star)}
               onMouseEnter={() => setHoveredRating(star)}

@@ -178,7 +178,7 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
                 value={formData.domain}
                 onValueChange={(value: DomainType) => setFormData(prev => ({ ...prev, domain: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Domaine">
                   <SelectValue placeholder="Sélectionner un domaine" />
                 </SelectTrigger>
                 <SelectContent>
@@ -197,7 +197,7 @@ const AdminDocumentForm = ({ onDocumentAdded }: AdminDocumentFormProps) => {
                 value={formData.level}
                 onValueChange={(value: LevelType) => setFormData(prev => ({ ...prev, level: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Niveau">
                   <SelectValue placeholder="Sélectionner un niveau" />
                 </SelectTrigger>
                 <SelectContent>

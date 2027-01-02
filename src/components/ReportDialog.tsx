@@ -87,7 +87,7 @@ export const ReportDialog = ({ documentId, variant = 'button' }: ReportDialogPro
           <div className="space-y-2">
             <Label>Motif</Label>
             <Select value={reason} onValueChange={setReason}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Raison du signalement">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-popover z-[100]">

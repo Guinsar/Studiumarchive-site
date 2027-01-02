@@ -181,7 +181,7 @@ export const DocumentLibrary = () => {
 
         <div>
           <Select value={selectedDomain} onValueChange={(value) => setFilter('domaine', value)}>
-            <SelectTrigger className="border-slate-300">
+            <SelectTrigger aria-label="Domaine d'étude" className="border-slate-300">
               <SelectValue placeholder="Filtrer par domaine" />
             </SelectTrigger>
             <SelectContent className="bg-white">
@@ -195,7 +195,7 @@ export const DocumentLibrary = () => {
 
         <div>
           <Select value={selectedLevel} onValueChange={(value) => setFilter('niveau', value)}>
-            <SelectTrigger className="border-slate-300">
+            <SelectTrigger aria-label="Niveau d'études" className="border-slate-300">
               <SelectValue placeholder="Filtrer par niveau" />
             </SelectTrigger>
             <SelectContent className="bg-white">
@@ -211,7 +211,7 @@ export const DocumentLibrary = () => {
         
         <div>
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="border-slate-300">
+            <SelectTrigger aria-label="Trier par" className="border-slate-300">
               <SelectValue placeholder="Trier par" />
             </SelectTrigger>
             <SelectContent className="bg-white">

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BadgeCheck, ShieldAlert, Trash2, AlertTriangle, UserPlus, ShieldCheck } from 'lucide-react';
+import { BadgeCheck, ShieldAlert, AlertTriangle, UserPlus, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
@@ -19,6 +19,7 @@ import { ReportsPanel } from '@/components/ReportsPanel';
 import { AdminOverview } from '@/components/tableau/AdminOverview';
 import { useMemberNames } from '@/hooks/useMemberNames';
 import { salutation } from '@/lib/salutation';
+import { ConfirmDelete } from '@/components/ConfirmDelete';
 import { BackupPanel } from '@/components/BackupPanel';
 import { useMemberCounts } from '@/hooks/useMemberCounts';
 import { MemberApprovalPanel } from '@/components/MemberApprovalPanel';
@@ -286,9 +287,13 @@ const Admin = () => {
                       {doc.is_verified ? 'Retirer' : 'Certifier'}
                     </Button>
                     {isAdmin && (
-                      <Button size="sm" variant="destructive" onClick={() => deleteDocument(doc)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <ConfirmDelete
+  label={`Supprimer : ${doc.title}`}
+  title="Supprimer ce travail ?"
+  description={`« ${doc.title} », son PDF, ses notes et ses commentaires seront supprimés définitivement. L'auteur n'est pas prévenu.`}
+  action="Supprimer définitivement"
+  onConfirm={() => deleteDocument(doc)}
+/>
                     )}
                   </div>
                 </CardContent>
@@ -313,9 +318,13 @@ const Admin = () => {
                         {doc.title} — {doc.institution || 'Sans établissement'} ({doc.year || 's.d.'})
                       </Link>
                       {isAdmin && (
-                        <Button size="sm" variant="destructive" onClick={() => deleteDocument(doc)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <ConfirmDelete
+  label={`Supprimer : ${doc.title}`}
+  title="Supprimer ce travail ?"
+  description={`« ${doc.title} », son PDF, ses notes et ses commentaires seront supprimés définitivement. L'auteur n'est pas prévenu.`}
+  action="Supprimer définitivement"
+  onConfirm={() => deleteDocument(doc)}
+/>
                       )}
                     </div>
                   ))}
@@ -340,9 +349,13 @@ const Admin = () => {
                         Voir le document
                       </Link>
                     </div>
-                    <Button size="sm" variant="destructive" onClick={() => deleteComment(c.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <ConfirmDelete
+  label="Supprimer ce commentaire"
+  title="Supprimer ce commentaire ?"
+  description={c.content}
+  action="Supprimer"
+  onConfirm={() => deleteComment(c.id)}
+/>
                   </CardContent>
                 </Card>
               ))}
@@ -398,9 +411,13 @@ const Admin = () => {
                       </p>
                     </div>
                     {m.user_id !== user?.id && (
-                      <Button size="sm" variant="destructive" onClick={() => removeRole(m.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <ConfirmDelete
+  label={`Retirer le rôle de ${m.full_name || m.email || 'cet utilisateur'}`}
+  title="Retirer ce rôle ?"
+  description={`${m.full_name || m.email || 'Cette personne'} ne pourra plus valider ni certifier de travaux. Son compte est conservé.`}
+  action="Retirer le rôle"
+  onConfirm={() => removeRole(m.id)}
+/>
                     )}
                   </CardContent>
                 </Card>

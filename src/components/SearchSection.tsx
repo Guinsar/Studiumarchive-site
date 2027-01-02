@@ -177,7 +177,7 @@ export const SearchSection = () => {
                   Domaine d'étude
                 </Label>
                 <Select value={searchFilters.domain} onValueChange={(value) => setSearchFilters({ ...searchFilters, domain: value })}>
-                  <SelectTrigger className="border-slate-300 focus:border-indigo-600">
+                  <SelectTrigger aria-label="Domaine d'étude" className="border-slate-300 focus:border-indigo-600">
                     <SelectValue placeholder="Sélectionnez un domaine" />
                   </SelectTrigger>
                   <SelectContent className="bg-white">
@@ -195,7 +195,7 @@ export const SearchSection = () => {
                   Niveau d'études
                 </Label>
                 <Select value={searchFilters.level} onValueChange={(value) => setSearchFilters({ ...searchFilters, level: value })}>
-                  <SelectTrigger className="border-slate-300 focus:border-indigo-600">
+                  <SelectTrigger aria-label="Niveau d'études" className="border-slate-300 focus:border-indigo-600">
                     <SelectValue placeholder="Sélectionnez un niveau" />
                   </SelectTrigger>
                   <SelectContent className="bg-white">
@@ -245,7 +245,7 @@ export const SearchSection = () => {
                   Note minimale
                 </Label>
                 <Select value={searchFilters.minRating} onValueChange={(value) => setSearchFilters({ ...searchFilters, minRating: value })}>
-                  <SelectTrigger className="border-slate-300 focus:border-indigo-600">
+                  <SelectTrigger aria-label="Note minimale" className="border-slate-300 focus:border-indigo-600">
                     <SelectValue placeholder="Note minimale" />
                   </SelectTrigger>
                   <SelectContent className="bg-white">

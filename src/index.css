@@ -28,12 +28,12 @@
     --secondary-foreground: 222.2 47.4% 11.2%;
 
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215 20% 38%;
 
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 214.3 31.8% 91.4%;
@@ -64,7 +64,7 @@
     --academic-gold: 245 158 11;
     --academic-gold-light: 251 191 36;
     --academic-navy: 30 41 59;
-    --academic-slate: 100 116 139;
+    --academic-slate: 78 92 114;
   }
 
   .dark {
@@ -118,6 +118,19 @@
 @layer base {
   * {
     @apply border-border;
+  }
+
+  /* Un titre écrit sans espace passe à la ligne au lieu d'élargir la page. */
+  h1,
+  h2,
+  h3,
+  h1 a,
+  h2 a,
+  h3 a,
+  a[href^='/document/'],
+  label[for^='doc-'],
+  pre {
+    overflow-wrap: anywhere;
   }
 
   h1,

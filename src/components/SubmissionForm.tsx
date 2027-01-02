@@ -317,7 +317,7 @@ export const SubmissionForm = () => {
                   Domaine d'étude *
                 </Label>
                 <Select value={formData.domain} onValueChange={(value) => setFormData({ ...formData, domain: value as DomainType })}>
-                  <SelectTrigger className="border-slate-300 focus:border-academic-blue">
+                  <SelectTrigger aria-label="Domaine d'étude" className="border-slate-300 focus:border-academic-blue">
                     <SelectValue placeholder="Sélectionnez votre domaine" />
                   </SelectTrigger>
                   <SelectContent className="bg-white">
@@ -335,7 +335,7 @@ export const SubmissionForm = () => {
                   Niveau d'études *
                 </Label>
                 <Select value={formData.level} onValueChange={(value) => setFormData({ ...formData, level: value as LevelType })}>
-                  <SelectTrigger className="border-slate-300 focus:border-academic-blue">
+                  <SelectTrigger aria-label="Niveau d'études" className="border-slate-300 focus:border-academic-blue">
                     <SelectValue placeholder="Sélectionnez votre niveau" />
                   </SelectTrigger>
                   <SelectContent className="bg-white">

@@ -18,6 +18,8 @@ export const FavoriteButton = ({ documentId, variant = 'default', className }: F
       <button
         onClick={() => toggleFavorite(documentId)}
         disabled={loading}
+        aria-label={favorited ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+        aria-pressed={favorited}
         className={cn(
           "p-2 rounded-full transition-all duration-200 hover:scale-110",
           favorited ? "text-red-500" : "text-muted-foreground hover:text-red-400",

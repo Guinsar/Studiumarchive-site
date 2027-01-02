@@ -261,14 +261,14 @@ const DocumentPage = () => {
                 <CardContent className="space-y-4">
                   <div>
                     <p className="text-sm font-medium text-academic-navy mb-1">APA</p>
-                    <p className="text-sm text-academic-slate bg-slate-50 rounded p-3">{citationApa}</p>
+                    <p className="text-sm text-academic-slate bg-slate-50 rounded p-3 [overflow-wrap:anywhere]">{citationApa}</p>
                     <Button variant="ghost" size="sm" className="mt-1" onClick={() => copy(citationApa, 'Citation APA')}>
                       <Copy className="h-4 w-4 mr-2" /> Copier
                     </Button>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-academic-navy mb-1">BibTeX</p>
-                    <pre className="text-xs text-academic-slate bg-slate-50 rounded p-3 overflow-x-auto whitespace-pre-wrap">{citationBibtex}</pre>
+                    <pre tabIndex={0} aria-label="Citation BibTeX" className="text-xs text-academic-slate bg-slate-50 rounded p-3 overflow-x-auto whitespace-pre-wrap">{citationBibtex}</pre>
                     <Button variant="ghost" size="sm" className="mt-1" onClick={() => copy(citationBibtex, 'Entrée BibTeX')}>
                       <Copy className="h-4 w-4 mr-2" /> Copier
                     </Button>
