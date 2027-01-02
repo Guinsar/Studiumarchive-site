@@ -91,6 +91,14 @@ export const ADAGES = [
   { latin: 'Nemo auditur propriam turpitudinem allegans', sens: 'Nul ne peut se prévaloir de sa propre turpitude.' },
   { latin: 'Res judicata pro veritate habetur', sens: 'La chose jugée est tenue pour vraie.' },
   { latin: 'Dura lex, sed lex', sens: "La loi est dure, mais c'est la loi." },
+  { latin: 'Nemo censetur ignorare legem', sens: "Nul n'est censé ignorer la loi." },
+  { latin: 'Nemo judex in causa sua', sens: 'Nul ne peut être juge de sa propre cause.' },
+  { latin: 'Lex posterior derogat priori', sens: "La loi nouvelle déroge à l'ancienne." },
+  { latin: 'Accessorium sequitur principale', sens: "L'accessoire suit le principal." },
+  { latin: 'Nemo plus juris ad alium transferre potest quam ipse habet', sens: "Nul ne peut transférer à autrui plus de droits qu'il n'en a lui-même." },
+  { latin: 'Ubi lex non distinguit, nec nos distinguere debemus', sens: 'Là où la loi ne distingue pas, nous ne devons pas distinguer.' },
+  { latin: 'Infans conceptus pro nato habetur quoties de commodis ejus agitur', sens: "L'enfant conçu est tenu pour né chaque fois qu'il y va de son intérêt." },
+  { latin: 'Exceptio est strictissimae interpretationis', sens: "L'exception s'interprète strictement." },
 ] as const;
 
 /** Tire un indice au hasard, différent du précédent dès qu'il y a au moins deux choix. */
