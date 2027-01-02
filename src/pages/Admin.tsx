@@ -16,6 +16,9 @@ import { WorkTypeSelect } from '@/components/WorkTypeSelect';
 import { ReviewPanel } from '@/components/ReviewPanel';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ReportsPanel } from '@/components/ReportsPanel';
+import { AdminOverview } from '@/components/tableau/AdminOverview';
+import { useMemberNames } from '@/hooks/useMemberNames';
+import { salutation } from '@/lib/salutation';
 import { BackupPanel } from '@/components/BackupPanel';
 import { useMemberCounts } from '@/hooks/useMemberCounts';
 import { MemberApprovalPanel } from '@/components/MemberApprovalPanel';
@@ -46,6 +49,7 @@ const Admin = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: memberCounts } = useMemberCounts();
   const waiting = memberCounts?.pending.length ?? 0;
+  const nameOf = useMemberNames(user ? [user.id] : []);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -206,21 +210,23 @@ const Admin = () => {
     );
   }
 
-  // Sans onglet demandé, on ouvre ce qui attend une décision.
-  const tab = searchParams.get('onglet')
-    || (isAdmin && waiting ? 'members' : pending.length ? 'review' : 'documents');
+  // Sans onglet demandé, on ouvre l'accueil, qui montre ce qui attend une décision.
+  const tab = searchParams.get('onglet') || 'home';
+  const home = tab === 'home';
 
   return (
     <div className="min-h-screen bg-page">
       <Header />
-      <PageBand title={isAdmin ? 'Administration' : 'Espace intervenant'}>
-        <p>
+      <PageBand title={home ? `${salutation()} ${user ? nameOf(user.id) : ''}` : isAdmin ? 'Administration' : 'Espace intervenant'}>
+        {home ? <p>Le site, vos membres et leurs travaux, en un coup d'œil.</p> : <p>
           {documents.length} documents, dont {pending.length} à valider et {documents.filter((d) => d.is_verified).length} certifiés
-        </p>
+        </p>}
       </PageBand>
       <main className="container mx-auto px-4 py-8 max-w-5xl">
-        <Tabs value={tab} onValueChange={(value) => setSearchParams({ onglet: value }, { replace: true })}>
-          <TabsList className="mb-4 h-auto flex-wrap justify-start">
+        <Tabs value={tab} onValueChange={(value) => setSearchParams(value === 'home' ? {} : { onglet: value })}>
+          {/* Sur l'accueil, les raccourcis remplacent les onglets. */}
+          {!home && <TabsList className="mb-4 h-auto flex-wrap justify-start">
+            <TabsTrigger value="home">Accueil</TabsTrigger>
             {isAdmin && (
               <TabsTrigger value="members">
                 Membres{memberCounts && ` (${memberCounts.total})`}{waiting > 0 && `, ${waiting} en attente`}
@@ -233,7 +239,11 @@ const Admin = () => {
             {isAdmin && <TabsTrigger value="comments">Commentaires</TabsTrigger>}
             {isAdmin && <TabsTrigger value="team">Intervenants</TabsTrigger>}
             {isAdmin && <TabsTrigger value="backup">Sauvegarde</TabsTrigger>}
-          </TabsList>
+          </TabsList>}
+
+          <TabsContent value="home" className="mt-0">
+            <AdminOverview isAdmin={isAdmin} />
+          </TabsContent>
 
           <TabsContent value="review">
             <ReviewPanel

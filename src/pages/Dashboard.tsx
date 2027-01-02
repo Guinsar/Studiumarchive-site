@@ -1,4 +1,7 @@
 import { usePhrase } from '@/hooks/usePhrase';
+import { Chiffre, Raccourci, SectionTableau } from '@/components/tableau/Tuiles';
+import { useMemberNames } from '@/hooks/useMemberNames';
+import { salutation } from '@/lib/salutation';
 import { PageBand } from '@/components/PageBand';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,7 +21,7 @@ import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ClickableTag } from '@/components/ClickableTag';
 import { 
   FileText, MessageSquare, Star, Eye, Download, Heart, 
-  TrendingUp, Users, Loader2, Calendar, Book
+  TrendingUp, Loader2, Calendar, Book, HandHeart, Scale, Upload
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -35,6 +38,7 @@ interface Stats {
   totalConversations: number;
   totalLikes: number;
   totalReplies: number;
+  totalThanks: number;
 }
 
 export default function Dashboard() {
@@ -42,6 +46,7 @@ export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
   const { favorites } = useFavorites();
   const navigate = useNavigate();
+  const nameOf = useMemberNames(user ? [user.id] : []);
   const [loading, setLoading] = useState(true);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -54,6 +59,7 @@ export default function Dashboard() {
     totalConversations: 0,
     totalLikes: 0,
     totalReplies: 0,
+    totalThanks: 0,
   });
 
   useEffect(() => {
@@ -63,9 +69,11 @@ export default function Dashboard() {
   }, [user, authLoading, navigate]);
 
   useEffect(() => {
-    if (user) {
-      fetchData();
-    }
+    if (!user) return;
+    fetchData();
+    // Les chiffres bougent sans recharger la page.
+    const timer = window.setInterval(() => { if (!document.hidden) fetchData(); }, 60_000);
+    return () => window.clearInterval(timer);
   }, [user]);
 
   useEffect(() => {
@@ -103,9 +111,9 @@ export default function Dashboard() {
       // Calculate stats
       const totalViews = docsData?.reduce((sum, doc) => sum + (doc.views_count || 0), 0) || 0;
       const totalDownloads = docsData?.reduce((sum, doc) => sum + (doc.downloads_count || 0), 0) || 0;
-      const avgRating = docsData?.length 
-        ? docsData.reduce((sum, doc) => sum + (doc.average_rating || 0), 0) / docsData.length 
-        : 0;
+      // Un travail que personne n'a noté ne doit pas faire baisser la moyenne.
+      const rated = (docsData ?? []).filter((doc) => doc.average_rating);
+      const avgRating = rated.length ? rated.reduce((sum, doc) => sum + doc.average_rating!, 0) / rated.length : 0;
       const totalLikes = convsData?.reduce((sum, conv) => sum + (conv.likes_count || 0), 0) || 0;
       const totalReplies = convsData?.reduce((sum, conv) => sum + (conv.replies_count || 0), 0) || 0;
 
@@ -117,6 +125,7 @@ export default function Dashboard() {
         totalConversations: convsData?.length || 0,
         totalLikes,
         totalReplies,
+        totalThanks: docsData?.reduce((sum, doc) => sum + (doc.thanks_count ?? 0), 0) || 0,
       });
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -153,110 +162,39 @@ export default function Dashboard() {
   }
 
   if (!user) return null;
+  const waiting = documents.filter((doc) => doc.status === 'pending').length;
 
   return (
     <div className="min-h-screen bg-page">
       <Header />
       
-      <PageBand title="Mon tableau de bord" width="max-w-6xl">
+      <PageBand title={`${salutation()} ${nameOf(user.id)}`} width="max-w-6xl">
         <p>{intro}</p>
       </PageBand>
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
-          {/* Statistics Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
-            <Card className="border-0 bg-[#1e2a5e] text-white">
-              <CardContent className="pt-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-white/80 text-sm">Documents</p>
-                    <p className="text-3xl font-bold">{stats.totalDocuments}</p>
-                  </div>
-                  <FileText className="hidden h-10 w-10 shrink-0 sm:block text-[#ffc93c]" />
-                </div>
-              </CardContent>
-            </Card>
+          <div className="mb-10 space-y-10">
+            <SectionTableau title="Où voulez-vous aller ?">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                <Raccourci to="/?tab=submit" icon={Upload} title="Déposer" text="Ajouter un travail" couleur="#1e3a8a" />
+                <Raccourci to="/?tab=library" icon={Book} title="Bibliothèque" text="Lire les travaux des autres" couleur="#065f46" />
+                <Raccourci to="/?tab=conversations" icon={MessageSquare} title="Conversations" text="Débattre et demander conseil" couleur="#4c1d95" />
+                <Raccourci to="/?tab=trial" icon={Scale} title="Le procès" text="Choisir votre camp" couleur="#115e59" />
+              </div>
+            </SectionTableau>
 
-            <Card className="border-0 bg-[#1e2a5e] text-white">
-              <CardContent className="pt-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-white/80 text-sm">Vues totales</p>
-                    <p className="text-3xl font-bold">{stats.totalViews}</p>
-                  </div>
-                  <Eye className="hidden h-10 w-10 shrink-0 sm:block text-[#ffc93c]" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-0 bg-[#1e2a5e] text-white">
-              <CardContent className="pt-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-white/80 text-sm">Téléchargements</p>
-                    <p className="text-3xl font-bold">{stats.totalDownloads}</p>
-                  </div>
-                  <Download className="hidden h-10 w-10 shrink-0 sm:block text-[#ffc93c]" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-0 bg-[#1e2a5e] text-white">
-              <CardContent className="pt-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-white/80 text-sm">Note moyenne</p>
-                    <p className="text-3xl font-bold">{stats.averageRating.toFixed(1)}</p>
-                  </div>
-                  <Star className="hidden h-10 w-10 shrink-0 sm:block text-[#ffc93c]" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Secondary Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center space-x-4">
-                  <div className="p-3 bg-purple-100 rounded-lg">
-                    <MessageSquare className="h-6 w-6 text-purple-600" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold">{stats.totalConversations}</p>
-                    <p className="text-sm text-muted-foreground">Conversations</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center space-x-4">
-                  <div className="p-3 bg-red-100 rounded-lg">
-                    <Heart className="h-6 w-6 text-red-600" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold">{stats.totalLikes}</p>
-                    <p className="text-sm text-muted-foreground">Likes reçus</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center space-x-4">
-                  <div className="p-3 bg-indigo-100 rounded-lg">
-                    <TrendingUp className="h-6 w-6 text-indigo-600" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold">{stats.totalReplies}</p>
-                    <p className="text-sm text-muted-foreground">Réponses reçues</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <SectionTableau title="Vos travaux en chiffres">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                <Chiffre label="Travaux déposés" value={stats.totalDocuments} icon={FileText} couleur="#1e3a8a" hint={waiting ? `${waiting} en attente de validation` : undefined} />
+                <Chiffre label="Vues" value={stats.totalViews} icon={Eye} couleur="#065f46" />
+                <Chiffre label="Téléchargements" value={stats.totalDownloads} icon={Download} couleur="#9a3412" />
+                <Chiffre label="Note moyenne" value={stats.averageRating} decimals={1} icon={Star} couleur="#9f1239" hint={stats.averageRating ? 'sur 5' : 'pas encore noté'} />
+                <Chiffre label="Mercis reçus" value={stats.totalThanks} icon={HandHeart} couleur="#115e59" />
+                <Chiffre label="Conversations ouvertes" value={stats.totalConversations} icon={MessageSquare} couleur="#4c1d95" />
+                <Chiffre label="Réponses reçues" value={stats.totalReplies} icon={TrendingUp} couleur="#1e3a8a" />
+                <Chiffre label="J'aime reçus" value={stats.totalLikes} icon={Heart} couleur="#9f1239" />
+              </div>
+            </SectionTableau>
           </div>
 
           {/* Tabs */}
