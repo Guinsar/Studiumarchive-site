@@ -63,6 +63,14 @@ let image = 0;
 let sommeil = 0;
 let endormis = false;
 
+let dernierMot = 0;
+/** Quand le site réagit, un seul personnage prend la parole. */
+export const prendreLaParole = () => {
+  if (Date.now() - dernierMot < 1500) return false;
+  dernierMot = Date.now();
+  return true;
+};
+
 export const signaler = (signal: Signal) => troupe.forEach((personnage) => personnage.reagir(signal));
 
 const veiller = () => {

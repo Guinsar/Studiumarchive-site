@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { PHRASES } from '@/lib/phrases';
-import { actionSuivante, rejoindre, usePause, type Pose } from '@/lib/bonhommes';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CARACTERES, dureeBulle, repliqueDe, type Moment } from '@/lib/caracteres';
+import { actionSuivante, prendreLaParole, rejoindre, usePause, type Pose } from '@/lib/bonhommes';
 import './bonhommes.css';
 
 interface Tenue {
@@ -19,7 +19,7 @@ export const TROUPE = {
   maitre: { peau: '#7a4a25', habit: '#20202e', jambes: '#20202e', cheveux: '#17100e', coiffure: 'court', detail: 'rabat' },
   nina: { peau: '#a5673f', habit: '#1e3a8a', jambes: '#3b2a20', cheveux: '#c2410c', coiffure: 'foulard', detail: 'pois' },
   yao: { peau: '#75441f', habit: '#ffc93c', jambes: '#8fa9ee', cheveux: '#120c0a', coiffure: 'afro', detail: 'poche' },
-} satisfies Record<string, Tenue>;
+} satisfies Record<keyof typeof CARACTERES, Tenue>;
 
 export type Nom = keyof typeof TROUPE;
 
@@ -30,7 +30,8 @@ const BRAS: Record<Pose, [number, number]> = {
   etire: [172, -172], bravo: [158, -158], marche: [0, 0], juge: [16, -70],
 };
 
-const ACTIONS: readonly Pose[] = ['salut', 'saut', 'lire', 'gratte', 'danse', 'etire', 'cherche', 'hausse'];
+/** Nombre de clics rapprochés à partir duquel le personnage proteste. */
+const INSISTANCE = 5;
 const DUREE = 2400;
 
 interface BonhommeProps {
@@ -48,14 +49,20 @@ interface BonhommeProps {
 }
 
 /** Un petit lecteur qui s'occupe, suit le curseur des yeux et réagit au site. Purement décoratif. */
-export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actions = ACTIONS, sens = 1, onApproche }: BonhommeProps) => {
+export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actions: actionsVoulues, sens = 1, onApproche }: BonhommeProps) => {
   const tenue: Tenue = TROUPE[nom];
+  const caractere = CARACTERES[nom];
+  const actions: readonly Pose[] = actionsVoulues ?? caractere.actions;
   const pause = usePause();
   const racine = useRef<HTMLSpanElement>(null);
   const [pose, setPose] = useState<Pose | null>(null);
   const [bulle, setBulle] = useState<string | null>(null);
   const minuteur = useRef(0);
   const minuteurBulle = useRef(0);
+  const cadreBulle = useRef<HTMLSpanElement>(null);
+  const derniereReplique = useRef<string | null>(null);
+  const aSalue = useRef(false);
+  const clics = useRef({ nombre: 0, dernier: 0 });
   const occupe = useRef(false);
   const fixe = useRef(false);
   const derniere = useRef<Pose | null>(null);
@@ -76,6 +83,27 @@ export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actio
       setPose(null);
     }, duree);
   }, []);
+
+  const dire = useCallback((moment: Moment) => {
+    const replique = repliqueDe(nom, moment, derniereReplique.current);
+    derniereReplique.current = replique;
+    setBulle(replique);
+    window.clearTimeout(minuteurBulle.current);
+    minuteurBulle.current = window.setTimeout(() => setBulle(null), dureeBulle(replique));
+  }, [nom]);
+
+  // La bulle reste dans l'écran, même quand le personnage est au bord.
+  useLayoutEffect(() => {
+    const cadre = cadreBulle.current;
+    if (!cadre) return;
+    cadre.style.setProperty('--decalage', '0px');
+    const milieu = racine.current!.getBoundingClientRect();
+    const centre = milieu.left + milieu.width / 2;
+    const moitie = cadre.offsetWidth / 2 + 8;
+    const largeur = document.documentElement.clientWidth;
+    const decalage = Math.max(0, moitie - centre) - Math.max(0, centre + moitie - largeur);
+    cadre.style.setProperty('--decalage', `${decalage}px`);
+  }, [bulle]);
 
   /** Tenir une pose jusqu'à nouvel ordre, ou la relâcher avec null. */
   const tenir = useCallback((suivante: Pose | null) => {
@@ -103,7 +131,7 @@ export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actio
       prochaine = window.setTimeout(() => {
         if (visible && actions.length && !occupe.current && !document.hidden) jouer(actionSuivante(actions, derniere.current));
         programmer();
-      }, 3500 + Math.random() * 5000);
+      }, (3500 + Math.random() * 5000) * caractere.rythme);
     };
     programmer();
 
@@ -120,6 +148,10 @@ export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actio
           if (pres && !occupe.current && Date.now() - dernierSalut.current > 6000) {
             dernierSalut.current = Date.now();
             jouer('salut');
+            if (!aSalue.current) {
+              aSalue.current = true;
+              dire('approche');
+            }
           }
         }
       },
@@ -132,11 +164,15 @@ export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actio
           if (!fixe.current) return;
           tenir(null);
           jouer('etire', 1600);
+          if (visible && prendreLaParole()) dire('reveil');
         } else if (signal === 'bouton') {
           if (!occupe.current) jouer(actionSuivante(['pointe', 'danse', 'salut'], derniere.current), 1500);
         } else if (signal === 'clic') jouer('saut', 1000);
-        else if (signal === 'bravo') jouer('bravo', 3200);
-        else jouer('hausse', 2600);
+        else {
+          if (signal === 'bravo') jouer('bravo', 3200);
+          else jouer('hausse', 2600);
+          if (visible && prendreLaParole()) dire(signal === 'bravo' ? 'bravo' : 'oups');
+        }
       },
     });
 
@@ -148,18 +184,16 @@ export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actio
       occupe.current = fixe.current = false;
       quitter();
     };
-  }, [actions, jouer, pause, tenir]);
+  }, [actions, caractere, dire, jouer, pause, tenir]);
 
   const toucher = () => {
     if (pause) return;
-    if (!fixe.current) jouer(actionSuivante(['saut', 'danse', 'bravo'], derniere.current), 1400);
-    const phrases = PHRASES.bulles;
-    setBulle((avant) => {
-      const autres = phrases.filter((phrase) => phrase !== avant);
-      return autres[Math.floor(Math.random() * autres.length)];
-    });
-    window.clearTimeout(minuteurBulle.current);
-    minuteurBulle.current = window.setTimeout(() => setBulle(null), 2600);
+    if (!fixe.current) jouer(actionSuivante(caractere.gestes, derniere.current), 1400);
+    const maintenant = Date.now();
+    const suite = maintenant - clics.current.dernier < 1500 ? clics.current.nombre + 1 : 1;
+    clics.current = { nombre: suite, dernier: maintenant };
+    aSalue.current = true;
+    dire(suite >= INSISTANCE ? 'insiste' : 'touche');
   };
 
   const actuelle = pose ?? base;
@@ -168,7 +202,12 @@ export const Bonhomme = ({ nom, className = 'h-28', assis, base = 'repos', actio
 
   return (
     <span ref={racine} aria-hidden="true" data-pose={actuelle} data-assis={assis || undefined} className={`bonhomme ${className}`}>
-      {bulle && <span className="bonhomme-bulle">{bulle}</span>}
+      {bulle && (
+        <span ref={cadreBulle} key={bulle} className="bonhomme-bulle">
+          <span className="bonhomme-prenom">{caractere.prenom}</span>
+          {bulle}
+        </span>
+      )}
       <svg viewBox="0 0 80 119" className="h-full w-auto overflow-visible" style={{ transform: sens === -1 ? 'scaleX(-1)' : undefined }} onClick={toucher}>
         <g className="bh-tout">
           <g className="bh-jambes" stroke={tenue.jambes} strokeWidth="8" strokeLinecap="round" fill={tenue.jambes}>

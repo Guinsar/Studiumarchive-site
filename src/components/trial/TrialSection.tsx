@@ -60,7 +60,7 @@ export const TrialSection = () => {
     <div className="mx-auto max-w-5xl space-y-10">
       {trial ? (
         <>
-          <section className="overflow-hidden rounded-[0.25rem_2rem_0_0] bg-[#1e2a5e] text-white">
+          <section className="rounded-[0.25rem_2rem_0_0] bg-[#1e2a5e] text-white">
             <div className="px-5 pt-8 text-center sm:px-10">
               <h2 className="font-sans text-base font-semibold text-[#ffc93c]">
                 {trial.ended ? 'Le verdict est rendu' : `Verdict ${verdictDate(trial.ends_at)}`}
@@ -69,7 +69,7 @@ export const TrialSection = () => {
               {trial.context && <p className="mx-auto mt-3 max-w-prose whitespace-pre-wrap break-words">{trial.context}</p>}
               {trial.ended && <p className="mt-5 font-display text-2xl font-bold text-[#ffc93c]">{verdictOf(trial.pour ?? 0, trial.contre ?? 0)}</p>}
             </div>
-            <div aria-hidden="true" className="mt-8 flex items-end justify-around">
+            <div aria-hidden="true" className="mt-16 flex items-end justify-around">
               <Bonhomme nom="yao" base={trial.my_vote === 'pour' ? 'bravo' : 'repos'} className="h-20 sm:h-32" />
               <span className="text-center">
                 <span className="salle-clair inline-block align-bottom">

@@ -67,10 +67,6 @@ export const PHRASES = {
     'Votre coin de bibliothèque, rangé comme il faut.',
     'Voici ce que vous avez déposé, gardé et raconté.',
   ],
-  bulles: [
-    'Objection !', 'Courage !', 'Deux parties, deux sous-parties.', "Et l'arrêt, il est où ?", 'Chut, je lis.',
-    'On fait une pause ?', 'La séance est levée !', 'Tu as cité tes sources ?', 'Encore une page…', 'Bien vu !',
-  ],
   notFound: [
     "Cette page n'est pas sur l'étagère",
     'Page introuvable, le recours est rejeté',

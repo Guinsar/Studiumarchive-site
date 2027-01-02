@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CARACTERES } from '@/lib/caracteres';
 import { usePause } from '@/lib/bonhommes';
 import { Bonhomme, TROUPE, type Nom } from './Bonhomme';
 
@@ -29,14 +30,14 @@ export const Promeneur = () => {
       const depart = position();
       const x = MARGE + Math.random() * place;
       if (document.hidden || Math.abs(x - depart) < 50) return partir(1500);
-      const duree = Math.abs(x - depart) / VITESSE;
+      const duree = (Math.abs(x - depart) / VITESSE) * CARACTERES[nom].rythme;
       setTrajet({ x, duree, sens: x > depart ? 1 : -1, marche: true });
       minuteur.current = window.setTimeout(() => {
         setTrajet((avant) => ({ ...avant, marche: false }));
         partir(3500 + Math.random() * 4000);
       }, duree * 1000);
     }, attente);
-  }, []);
+  }, [nom]);
 
   const arreter = useCallback(() => {
     window.clearTimeout(minuteur.current);
@@ -75,7 +76,7 @@ export const Promeneur = () => {
           sens={trajet.sens}
           base={trajet.marche ? 'marche' : 'repos'}
           onApproche={(proche) => (proche ? arreter() : partir(1200))}
-          actions={trajet.marche ? MARCHE : PAUSE}
+          actions={trajet.marche ? MARCHE : undefined}
         />
       </div>
     </div>
@@ -83,4 +84,3 @@ export const Promeneur = () => {
 };
 
 const MARCHE = [] as const;
-const PAUSE = ['salut', 'lire', 'gratte', 'danse', 'etire', 'cherche'] as const;
