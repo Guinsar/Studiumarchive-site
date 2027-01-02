@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { memberReference } from '@/lib/memberReference';
-import { usePendingMembers } from '@/hooks/usePendingMembers';
+import { useMemberCounts } from '@/hooks/useMemberCounts';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import type { Database } from '@/integrations/supabase/types';
@@ -27,8 +27,11 @@ export const MemberApprovalPanel = () => {
   const search = searchParams.get('membres') || '';
   const normalizedSearch = search.trim();
   const pageParam = Number.parseInt(searchParams.get('membres_page') || '0', 10);
-  const showAll = searchParams.get('tous') === '1';
-  const { data: pendingIds, isLoading: pendingLoading } = usePendingMembers();
+  const { data: counts, isLoading: pendingLoading } = useMemberCounts();
+  const pendingIds = counts?.pending;
+  // Sans choix de votre part : les comptes en attente s'il y en a, sinon tout le monde.
+  const view = searchParams.get('tous');
+  const showAll = view ? view === '1' : pendingIds?.length === 0;
   // Une recherche porte sur tout le monde.
   const onlyPending = !showAll && !normalizedSearch;
   const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 0;
@@ -128,10 +131,18 @@ export const MemberApprovalPanel = () => {
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2 text-academic-navy font-medium">
             <Users className="h-4 w-4" />
-            Inscriptions
+            Membres
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
+          {counts && (
+            <p className="font-display text-2xl text-academic-navy">
+              {counts.total} {counts.total > 1 ? 'membres inscrits' : 'membre inscrit'}
+              <span className="block font-sans text-base text-academic-slate">
+                {counts.total - counts.pending.length} avec accès, {counts.pending.length} en attente
+              </span>
+            </p>
+          )}
           <p className="text-sm text-academic-slate">
             Les membres validés peuvent consulter les travaux, commentaires et conversations des autres membres.
             Les comptes en attente restent limités à leurs propres contenus.
@@ -158,13 +169,12 @@ export const MemberApprovalPanel = () => {
             aria-pressed={showAll === all}
             onClick={() => setSearchParams((previous) => {
               const next = new URLSearchParams(previous);
-              if (all) next.set('tous', '1');
-              else next.delete('tous');
+              next.set('tous', all ? '1' : '0');
               next.delete('membres_page');
               return next;
             }, { replace: true })}
           >
-            {all ? 'Tous les membres' : `En attente (${pendingIds?.length ?? 0})`}
+            {all ? `Tous les membres (${counts?.total ?? 0})` : `En attente (${pendingIds?.length ?? 0})`}
           </Button>
         ))}
       </div>
@@ -183,14 +193,15 @@ export const MemberApprovalPanel = () => {
 
       {members.map((member) => {
         const approved = member.approval?.is_approved ?? false;
+        const isStaff = counts?.staff.includes(member.id) ?? false;
         return (
           <Card key={member.id} className="border-0 bg-white">
             <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium text-academic-navy">{member.full_name || member.email || 'Utilisateur'}</p>
-                  <Badge variant={approved ? 'default' : 'secondary'}>
-                    {approved ? 'Validé' : 'En attente'}
+                  <Badge variant={approved || isStaff ? 'default' : 'secondary'}>
+                    {isStaff ? 'Responsable' : approved ? 'Validé' : 'En attente'}
                   </Badge>
                 </div>
                 <p className="text-sm text-academic-slate truncate">{member.email || 'Adresse non renseignée'}</p>
@@ -202,7 +213,7 @@ export const MemberApprovalPanel = () => {
                   </p>
                 )}
               </div>
-              <Button
+              {!isStaff && <Button
                 size="sm"
                 variant={approved ? 'outline' : 'default'}
                 disabled={approvalMutation.isPending}
@@ -211,7 +222,7 @@ export const MemberApprovalPanel = () => {
               >
                 {approved ? <UserX className="h-4 w-4 mr-1" /> : <UserCheck className="h-4 w-4 mr-1" />}
                 {approved ? 'Retirer la validation' : 'Valider le membre'}
-              </Button>
+              </Button>}
             </CardContent>
           </Card>
         );

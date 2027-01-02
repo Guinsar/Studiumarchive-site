@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { buttonVariants } from '@/components/ui/button';
 import { useMembershipStatus } from '@/hooks/useMembershipStatus';
-import { usePendingMembers } from '@/hooks/usePendingMembers';
+import { useMemberCounts } from '@/hooks/useMemberCounts';
 import { supabase } from '@/integrations/supabase/client';
 
 /** Sur l'accueil, ce qui attend les responsables. Invisible pour les autres, et quand tout est à jour. */
 export const AdminReminder = () => {
   const { isStaff } = useMembershipStatus();
-  const members = usePendingMembers().data?.length ?? 0;
+  const members = useMemberCounts().data?.pending.length ?? 0;
   const { data: works = 0 } = useQuery({
     queryKey: ['admin', 'pending-works'],
     enabled: isStaff,

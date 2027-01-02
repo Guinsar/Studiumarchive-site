@@ -17,7 +17,7 @@ import { ReviewPanel } from '@/components/ReviewPanel';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { ReportsPanel } from '@/components/ReportsPanel';
 import { BackupPanel } from '@/components/BackupPanel';
-import { usePendingMembers } from '@/hooks/usePendingMembers';
+import { useMemberCounts } from '@/hooks/useMemberCounts';
 import { MemberApprovalPanel } from '@/components/MemberApprovalPanel';
 import type { Database } from '@/integrations/supabase/types';
 import { getDocumentStoragePath } from '@/lib/documentFiles';
@@ -44,7 +44,8 @@ const Admin = () => {
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: pendingMembers } = usePendingMembers();
+  const { data: memberCounts } = useMemberCounts();
+  const waiting = memberCounts?.pending.length ?? 0;
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -207,7 +208,7 @@ const Admin = () => {
 
   // Sans onglet demandé, on ouvre ce qui attend une décision.
   const tab = searchParams.get('onglet')
-    || (isAdmin && pendingMembers?.length ? 'members' : pending.length ? 'review' : 'documents');
+    || (isAdmin && waiting ? 'members' : pending.length ? 'review' : 'documents');
 
   return (
     <div className="min-h-screen bg-page">
@@ -220,7 +221,11 @@ const Admin = () => {
       <main className="container mx-auto px-4 py-8 max-w-5xl">
         <Tabs value={tab} onValueChange={(value) => setSearchParams({ onglet: value }, { replace: true })}>
           <TabsList className="mb-4 h-auto flex-wrap justify-start">
-            {isAdmin && <TabsTrigger value="members">Inscriptions ({pendingMembers?.length ?? 0})</TabsTrigger>}
+            {isAdmin && (
+              <TabsTrigger value="members">
+                Membres{memberCounts && ` (${memberCounts.total})`}{waiting > 0 && `, ${waiting} en attente`}
+              </TabsTrigger>
+            )}
             <TabsTrigger value="review">À valider ({pending.length})</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
             <TabsTrigger value="duplicates">Doublons</TabsTrigger>
