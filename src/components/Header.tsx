@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { User, Search, LogOut, LayoutDashboard, Shield, Library, FolderOpen } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { Button } from '@/components/ui/button';
+import { signaler } from '@/lib/bonhommes';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { Link, useNavigate } from 'react-router-dom';
@@ -28,6 +29,8 @@ export const Header = () => {
     setIsMenuOpen(false);
     await signOut();
     navigate('/auth');
+    // Le temps que les personnages de la page suivante soient en place.
+    window.setTimeout(() => signaler('deconnexion'), 900);
   };
 
   const { mode: installMode, install } = useInstall();

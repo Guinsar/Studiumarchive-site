@@ -39,7 +39,8 @@ const STEPS = [
   { title: 'Déposez le vôtre', text: "Votre PDF est relu avant d'être publié. Vous pouvez le modifier ou le retirer." },
 ];
 
-const primary = cn(buttonVariants(), 'h-auto px-7 py-3.5 text-base font-semibold');
+// Toujours bleu nuit : en mode sombre, le jaune du bouton se confondrait avec le fond.
+const primary = cn(buttonVariants(), 'h-auto px-7 py-3.5 text-base font-semibold dark:bg-[#1e2a5e] dark:text-white dark:hover:bg-[#1e3a8a]');
 const secondary = cn(buttonVariants({ variant: 'outline' }), 'h-auto px-7 py-3 text-base font-semibold dark:border-[#1e2a5e] dark:text-[#1e2a5e]');
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;

@@ -145,7 +145,7 @@ const DocumentPage = () => {
 
   const copy = async (text: string, label: string) => {
     await navigator.clipboard.writeText(text);
-    toast({ title: 'Copié', description: `${label} copiée dans le presse-papiers.` });
+    toast({ title: 'Copié', reaction: 'partage', description: `${label} copiée dans le presse-papiers.` });
   };
 
   const handleDownload = async () => {

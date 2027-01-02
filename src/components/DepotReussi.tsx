@@ -24,8 +24,8 @@ export const DepotReussi = ({ title, message, onClose }: { title: string; messag
         <h2 className="break-words text-2xl font-bold">« {title} » est sur la pile</h2>
         <p className="mt-2">{message}</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button onClick={onClose}>Déposer un autre travail</Button>
-          <Button asChild variant="ghost"><Link to="/dashboard">Voir mes travaux</Link></Button>
+          <Button onClick={onClose} className="dark:bg-[#1e2a5e] dark:text-white dark:hover:bg-[#1e3a8a]">Déposer un autre travail</Button>
+          <Button asChild variant="ghost" className="dark:text-[#1e2a5e]"><Link to="/dashboard">Voir mes travaux</Link></Button>
         </div>
       </div>
     </section>

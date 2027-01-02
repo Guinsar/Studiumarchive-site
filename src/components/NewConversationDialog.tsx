@@ -49,7 +49,7 @@ export const NewConversationDialog = ({ open, onOpenChange, categories, onCreate
     setForm(EMPTY);
     onOpenChange(false);
     onCreated(data.id);
-    toast({ title: 'Sujet créé' });
+    toast({ title: 'Sujet créé', reaction: 'commentaire' });
   };
 
   return (

@@ -1,7 +1,17 @@
-import type { Pose } from './bonhommes';
+import type { Pose } from './poses';
 
-/** Ce qui fait parler un personnage. « touche » : on clique sur lui. « insiste » : on n'arrête plus. */
-export type Moment = 'approche' | 'touche' | 'insiste' | 'bravo' | 'oups' | 'reveil';
+/** Les actions du site auxquelles un personnage répond par une vraie scène. */
+export const SCENES = [
+  'bravo', 'oups', 'depot', 'recherche', 'coeur', 'vote', 'note', 'commentaire', 'telechargement', 'partage',
+  'suppression', 'connexion', 'deconnexion', 'sombre', 'clair',
+] as const;
+export type Scene = (typeof SCENES)[number];
+
+/** Ce qui le fait parler. « touche » : on clique sur lui. « insiste » : on n'arrête plus. */
+export type Moment = 'approche' | 'touche' | 'insiste' | 'reveil' | Scene;
+
+/** Attitudes muettes : survol et clic d'un bouton principal, petit bouton, mot de passe, sommeil. */
+export type Reflexe = 'bouton' | 'clic' | 'menu' | 'cache' | 'sommeil';
 
 export interface Caractere {
   prenom: string;
@@ -11,6 +21,7 @@ export interface Caractere {
   gestes: readonly Pose[];
   /** Pauses entre deux gestes et vitesse de marche. 1 : normal, moins : plus vif. */
   rythme: number;
+  reactions: Record<Exclude<Moment, 'touche'> | Reflexe, Pose>;
   repliques: Record<Moment, readonly string[]>;
 }
 
@@ -18,9 +29,12 @@ export const CARACTERES = {
   /** L'enthousiaste : elle encourage tout le monde. */
   awa: {
     prenom: 'Awa',
-    actions: ['saut', 'danse', 'salut', 'bravo', 'lire'],
-    gestes: ['saut', 'bravo', 'danse'],
+    actions: ['saut', 'danse', 'salut', 'applaudit', 'tada'],
+    gestes: ['saut', 'applaudit', 'danse', 'coeurs'],
     rythme: 0.7,
+    reactions: {
+      approche: 'salut', insiste: 'applaudit', reveil: 'etire', bravo: 'applaudit', oups: 'encourage', depot: 'bravo', recherche: 'croise', coeur: 'coeurs', vote: 'applaudit', note: 'tada', commentaire: 'pointe', telechargement: 'serre', partage: 'salut', suppression: 'adieu', connexion: 'saut', deconnexion: 'adieu', sombre: 'baille', clair: 'etire', bouton: 'tada', clic: 'saut', menu: 'hoche', cache: 'cacheMains', sommeil: 'dort',
+    },
     repliques: {
       approche: ['Te voilà enfin !', 'Coucou toi !', 'Oh, de la visite !'],
       touche: [
@@ -33,14 +47,30 @@ export const CARACTERES = {
       bravo: ['Ouiii, bravo !', 'Je le savais !', 'Trop forte, cette équipe !'],
       oups: ['Pas grave, on recommence !', 'Ça arrive à tout le monde.'],
       reveil: ["J'étais réveillée, promis !", 'On reprend ? On reprend !'],
+      depot: ["Sur la pile ! Regarde-le, il est beau !", "Ton travail va aider quelqu'un !"],
+      recherche: ["Je croise les doigts !", "Allez, trouve, trouve, trouve !"],
+      coeur: ["Oh, c'est trop gentil !", "Plein d'amour pour ce travail !"],
+      vote: ["Ta voix compte !", "Merci d'avoir participé !"],
+      note: ["Une étoile de plus dans le ciel !", "Merci pour l'auteur !"],
+      commentaire: ["Bien dit !", "J'adore quand ça discute !"],
+      telechargement: ["Prends-en bien soin !", "Bonne lecture !"],
+      partage: ["Fais passer le mot !", "Plus on est, mieux on révise !"],
+      suppression: ["Au revoir, petit document…", "Il nous manquera un peu."],
+      connexion: ["Tu es revenu ! Trop bien !", "On t'attendait !"],
+      deconnexion: ["À très vite !", "Reviens nous voir, hein ?"],
+      sombre: ["Je bâille, mais je reste avec toi.", "Ambiance veilleuse !"],
+      clair: ["Bonjour soleil !", "Nouvelle journée, nouvelle page !"],
     },
   },
   /** Le rat de bibliothèque : calme, précis, un peu pince-sans-rire. */
   koffi: {
     prenom: 'Koffi',
-    actions: ['lire', 'gratte', 'lire', 'hausse'],
-    gestes: ['hausse', 'gratte', 'pointe'],
+    actions: ['lire', 'lunettes', 'feuillette', 'gratte', 'lire'],
+    gestes: ['leve', 'lunettes', 'hausse', 'gratte'],
     rythme: 1.5,
+    reactions: {
+      approche: 'leve', insiste: 'soupir', reveil: 'lunettes', bravo: 'pouce', oups: 'lunettes', depot: 'pile', recherche: 'feuillette', coeur: 'sourit', vote: 'carnet', note: 'hoche', commentaire: 'gratte', telechargement: 'serre', partage: 'tada', suppression: 'soupir', connexion: 'leve', deconnexion: 'salut', sombre: 'lampe', clair: 'visiere', bouton: 'leve', clic: 'lunettes', menu: 'hausse', cache: 'cacheLivre', sommeil: 'dort',
+    },
     repliques: {
       approche: ['Chut, je lis.', 'Moins fort, on travaille.', 'Hmm ? Ah, bonjour.'],
       touche: [
@@ -53,14 +83,30 @@ export const CARACTERES = {
       bravo: ['Correct. Très correct.', 'Bien. Je souris à l\'intérieur.', 'Propre et bien rangé.'],
       oups: ['Relisons calmement.', "Il y a une coquille quelque part."],
       reveil: ['Je réfléchissais, les yeux fermés.', 'Où est mon marque-page ?'],
+      depot: ["Classé, cote et étagère.", "Ma pile grandit. Parfait."],
+      recherche: ["Page 12… non, page 48…", "Un instant, je feuillette."],
+      coeur: ["Je ne souris pas. C'est la lumière.", "Noté. Avec plaisir, même."],
+      vote: ["Je consigne ton vote. Sans le lire.", "C'est écrit, donc c'est fait."],
+      note: ["Évaluation enregistrée.", "Une note juste, c'est un art."],
+      commentaire: ["Remarque pertinente. Et la source ?", "Je l'ajoute en note de bas de page."],
+      telechargement: ["Ne corne pas les pages.", "Lis-le jusqu'au bout, celui-là."],
+      partage: ["Un bon texte doit circuler.", "À rendre en bon état."],
+      suppression: ["Une fiche de moins. Soupir.", "L'étagère a un trou."],
+      connexion: ["Ta place est gardée.", "Ah. Installe-toi, sans bruit."],
+      deconnexion: ["N'oublie pas ton marque-page.", "Éteins en sortant."],
+      sombre: ["J'ai ma lampe de lecture.", "La nuit, on lit mieux."],
+      clair: ["Mes yeux… Doucement.", "Trop de lumière sur la page."],
     },
   },
   /** Le juge : solennel, vouvoie tout le monde et prend tout pour une audience. */
   maitre: {
     prenom: 'Maître',
-    actions: ['juge', 'lire', 'pointe', 'gratte'],
-    gestes: ['juge', 'pointe', 'hausse'],
+    actions: ['juge', 'code', 'hoche', 'refuse', 'incline'],
+    gestes: ['juge', 'refuse', 'pointe', 'code'],
     rythme: 1.3,
+    reactions: {
+      approche: 'incline', insiste: 'colere', reveil: 'juge', bravo: 'juge', oups: 'refuse', depot: 'juge', recherche: 'code', coeur: 'incline', vote: 'juge', note: 'pancarte', commentaire: 'pointe', telechargement: 'code', partage: 'incline', suppression: 'juge', connexion: 'incline', deconnexion: 'incline', sombre: 'bonnet', clair: 'etire', bouton: 'hoche', clic: 'juge', menu: 'hoche', cache: 'cacheDos', sommeil: 'bonnet',
+    },
     repliques: {
       approche: ["L'audience est ouverte.", 'Veuillez approcher de la barre.', 'Maître, pour vous servir.'],
       touche: [
@@ -73,14 +119,30 @@ export const CARACTERES = {
       bravo: ['Il est fait droit à votre demande.', 'La cour vous félicite.', 'Jugé, et bien jugé.'],
       oups: ['Demande rejetée.', "Vice de forme. Recommencez."],
       reveil: ["L'audience reprend !", "Je délibérais, c'est tout."],
+      depot: ["Pièce versée au dossier !", "Le greffe en prend acte."],
+      recherche: ["Voyons ce que dit le code…", "La cour examine les pièces."],
+      coeur: ["La cour est touchée.", "Mes hommages."],
+      vote: ["Silence ! On vote.", "Votre voix est inscrite au procès-verbal."],
+      note: ["La notation est souveraine.", "Décision motivée, j'espère ?"],
+      commentaire: ["Vous avez la parole.", "Observation jointe au dossier."],
+      telechargement: ["Copie certifiée conforme.", "Usage strictement studieux, je vous prie."],
+      partage: ["Communication des pièces !", "La publicité des débats, un beau principe."],
+      suppression: ["Affaire classée.", "Radié du rôle."],
+      connexion: ["Veuillez prendre place.", "La cour vous souhaite la bienvenue."],
+      deconnexion: ["L'audience est suspendue.", "Vous pouvez disposer."],
+      sombre: ["Audience de nuit. Mon bonnet !", "La séance est levée jusqu'à l'aube."],
+      clair: ["Le jour se lève, la cour aussi.", "Qu'on ouvre les rideaux du tribunal !"],
     },
   },
   /** La curieuse : elle enquête et pose toujours une question de plus. */
   nina: {
     prenom: 'Nina',
-    actions: ['cherche', 'pointe', 'cherche', 'gratte', 'salut'],
-    gestes: ['cherche', 'pointe', 'saut'],
+    actions: ['cherche', 'carnet', 'pense', 'indice', 'visiere'],
+    gestes: ['indice', 'pointe', 'carnet', 'idee'],
     rythme: 0.9,
+    reactions: {
+      approche: 'indice', insiste: 'soupconne', reveil: 'visiere', bravo: 'idee', oups: 'cherche', depot: 'coche', recherche: 'cherche', coeur: 'rougit', vote: 'soupconne', note: 'carnet', commentaire: 'pense', telechargement: 'indice', partage: 'pointe', suppression: 'indice', connexion: 'salut', deconnexion: 'visiere', sombre: 'lampe', clair: 'idee', bouton: 'cherche', clic: 'coche', menu: 'indice', cache: 'cacheFoulard', sommeil: 'dort',
+    },
     repliques: {
       approche: ['Tiens, un indice !', 'Qui va là ?', "Tu cherches quoi, toi ?"],
       touche: [
@@ -93,14 +155,30 @@ export const CARACTERES = {
       bravo: ['Affaire résolue !', 'Élémentaire !', 'Je note ça dans mon carnet !'],
       oups: ['Étrange… Rouvrons l\'enquête.', "Ça, c'est un indice."],
       reveil: ["J'ai raté quelque chose ?", 'Qui a éteint la lumière ?'],
+      depot: ["Nouvelle pièce au dossier. Coché !", "Enfin un indice solide !"],
+      recherche: ["Je suis sur une piste !", "Par ici… non, par là !"],
+      coeur: ["Euh… merci. Je rougis, là ?", "Ça, je ne l'avais pas vu venir."],
+      vote: ["Intéressant, ton choix…", "Tu votes ça ? Je note."],
+      note: ["Et pourquoi pas une étoile de plus ?", "Je compare avec les autres notes."],
+      commentaire: ["Cette phrase soulève une question…", "Continue, ça devient intéressant."],
+      telechargement: ["Je relève tes empreintes sur la copie !", "Un document de plus à analyser."],
+      partage: ["Suivons où mène ce lien !", "Qui va le lire en premier ?"],
+      suppression: ["Disparu sans laisser de trace…", "Je vérifie la corbeille, au cas où."],
+      connexion: ["Identité vérifiée !", "Je t'ai reconnu tout de suite."],
+      deconnexion: ["Je te suis des yeux jusqu'à la porte.", "Où vas-tu comme ça ?"],
+      sombre: ["Ma torche ! L'enquête continue.", "C'est la nuit qu'on trouve le mieux."],
+      clair: ["Tout s'éclaire !", "On y voit enfin clair."],
     },
   },
   /** Le blagueur : détendu, toujours partant pour une pause. */
   yao: {
     prenom: 'Yao',
-    actions: ['danse', 'etire', 'hausse', 'danse', 'salut'],
-    gestes: ['danse', 'saut', 'etire'],
+    actions: ['danse', 'claque', 'etire', 'siffle', 'pouce'],
+    gestes: ['danse', 'claque', 'hausse', 'pouce'],
     rythme: 1.1,
+    reactions: {
+      approche: 'salut', insiste: 'boude', reveil: 'etire', bravo: 'danse', oups: 'siffle', depot: 'danse', recherche: 'visiere', coeur: 'pouce', vote: 'pancarte', note: 'claque', commentaire: 'hausse', telechargement: 'pouce', partage: 'danse', suppression: 'coeurMain', connexion: 'claque', deconnexion: 'salut', sombre: 'dort', clair: 'soleil', bouton: 'claque', clic: 'danse', menu: 'pouce', cache: 'cacheMaillot', sommeil: 'dort',
+    },
     repliques: {
       approche: ['On dit quoi ?', 'Ah, du renfort !', 'Viens, je faisais semblant de bosser.'],
       touche: [
@@ -113,6 +191,19 @@ export const CARACTERES = {
       bravo: ['Ça, ça se fête !', "On l'a fait ! Enfin, surtout toi.", 'Allez, petite danse !'],
       oups: ["C'est pas moi, j'étais en pause.", 'On dira que c\'était un test.'],
       reveil: ['Déjà ?', "Cinq minutes encore…"],
+      depot: ["Et c'est le but !", "Travail déposé, pause méritée !"],
+      recherche: ["Je regarde au loin… rien. Ah si !", "Tu cherches mes clés aussi ?"],
+      coeur: ["Validé par Yao.", "Ça, c'est un bon geste !"],
+      vote: ["Votez pour moi ! Ah, c'est pas ça ?", "J'ai sorti la pancarte !"],
+      note: ["Moi, j'aurais mis vingt sur vingt.", "Le public est en feu !"],
+      commentaire: ["J'allais dire pareil. Presque.", "Longue vie au débat !"],
+      telechargement: ["Dans la poche !", "Tu le lis et tu me résumes ?"],
+      partage: ["Fais tourner !", "Balance dans le groupe !"],
+      suppression: ["Une minute de silence. Bon, dix secondes.", "Il était jeune."],
+      connexion: ["Le match peut commencer !", "Ah, l'équipe est au complet !"],
+      deconnexion: ["Tu pars déjà ? J'allais bosser.", "Allez, à la prochaine !"],
+      sombre: ["Lumière éteinte ? Je dors.", "Zzz… Hein ? Je révisais."],
+      clair: ["Lunettes de soleil, obligatoire.", "Qui a allumé le stade ?"],
     },
   },
 } as const satisfies Record<string, Caractere>;

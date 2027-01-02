@@ -80,6 +80,7 @@ export const DocumentRating = ({ documentId, averageRating, ratingsCount }: Docu
       setUserRating(rating);
       toast({
         title: "Note enregistrée",
+        reaction: 'note',
         description: `Vous avez donné ${rating} étoile${rating > 1 ? 's' : ''} à ce document.`,
       });
     } catch (error) {

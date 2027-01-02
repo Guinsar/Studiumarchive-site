@@ -128,6 +128,7 @@ export const ConversationSection = () => {
 
       toast({
         title: "Message envoyé",
+        reaction: 'commentaire',
         description: "Votre message a été publié avec succès.",
       });
     } catch (error) {

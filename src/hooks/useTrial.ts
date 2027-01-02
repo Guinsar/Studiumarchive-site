@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { signaler } from '@/lib/bonhommes';
+import type { Scene } from '@/lib/caracteres';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useMembershipStatus } from '@/hooks/useMembershipStatus';
@@ -35,12 +37,13 @@ const MESSAGES: Record<string, string> = {
 export const useTrialAction = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ run }: { run: () => PromiseLike<{ error: { message: string } | null }>; success?: string }) => {
+    mutationFn: async ({ run }: { run: () => PromiseLike<{ error: { message: string } | null }>; success?: string; reaction?: Scene }) => {
       const { error } = await run();
       if (error) throw new Error(error.message);
     },
-    onSuccess: (_, { success }) => {
-      if (success) toast({ title: success });
+    onSuccess: (_, { success, reaction }) => {
+      if (success) toast({ title: success, reaction });
+      else if (reaction) signaler(reaction);
     },
     onError: (error) => {
       const known = Object.keys(MESSAGES).find((code) => error.message.includes(code));

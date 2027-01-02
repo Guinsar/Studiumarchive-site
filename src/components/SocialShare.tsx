@@ -1,3 +1,4 @@
+import { signaler } from '@/lib/bonhommes';
 import { Twitter, Linkedin, Facebook, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -28,6 +29,7 @@ export const SocialShare = ({ title, description, path }: SocialShareProps) => {
       await navigator.clipboard.writeText(shareUrl);
       toast({
         title: "Lien copié",
+        reaction: 'partage',
         description: "Le lien a été copié dans le presse-papiers",
       });
     } catch (error) {
@@ -40,6 +42,7 @@ export const SocialShare = ({ title, description, path }: SocialShareProps) => {
   };
 
   const handleShare = (platform: keyof typeof shareLinks) => {
+    signaler('partage');
     window.open(shareLinks[platform], '_blank', 'width=600,height=400');
   };
 

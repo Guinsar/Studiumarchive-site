@@ -1,12 +1,13 @@
 /** Vie commune des petits personnages : regard, réactions aux boutons, sommeil et pause. */
 import { useSyncExternalStore } from 'react';
+import { SCENES, type Reflexe, type Scene } from './caracteres';
+import type { Pose } from './poses';
 
-export type Pose =
-  | 'repos' | 'salut' | 'saut' | 'lire' | 'dort' | 'cache' | 'hausse' | 'pointe'
-  | 'cherche' | 'gratte' | 'danse' | 'etire' | 'bravo' | 'marche' | 'juge';
+export type { Pose };
 
-/** bouton : survol d'une action principale. clic : appui dessus. cache : saisie d'un mot de passe. */
-export type Signal = 'bouton' | 'clic' | 'bravo' | 'oups' | 'cache' | 'decache' | 'sommeil' | 'reveil';
+/** Un état concerne toute la troupe ; une scène ou un réflexe, seulement le personnage le plus en vue. */
+export type Etat = 'cache' | 'decache' | 'sommeil' | 'reveil';
+export type Signal = Etat | Scene | Exclude<Reflexe, Etat>;
 
 export interface Regard { x: number; y: number; distance: number }
 
@@ -63,15 +64,40 @@ let image = 0;
 let sommeil = 0;
 let endormis = false;
 
-let dernierMot = 0;
-/** Quand le site réagit, un seul personnage prend la parole. */
-export const prendreLaParole = () => {
-  if (Date.now() - dernierMot < 1500) return false;
-  dernierMot = Date.now();
-  return true;
+/** Surface visible à l'écran, pour savoir qui est le mieux placé. */
+const surface = (element: Element) => {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  const largeur = Math.min(right, window.innerWidth) - Math.max(left, 0);
+  const hauteur = Math.min(bottom, window.innerHeight) - Math.max(top, 64);
+  // À moitié caché, il ne jouerait pas la scène correctement.
+  return largeur > 0 && hauteur > (bottom - top) * 0.6 ? largeur * hauteur : 0;
 };
 
-export const signaler = (signal: Signal) => troupe.forEach((personnage) => personnage.reagir(signal));
+/** Appelée quand une scène doit se jouer et que personne n'est à l'écran. */
+let coulisse: ((scene: Scene) => void) | null = null;
+export const ecouterCoulisse = (appeler: (scene: Scene) => void) => {
+  coulisse = appeler;
+  return () => { if (coulisse === appeler) coulisse = null; };
+};
+
+const ETATS: readonly Signal[] = ['cache', 'decache', 'sommeil', 'reveil'];
+const estScene = (signal: Signal): signal is Scene => (SCENES as readonly Signal[]).includes(signal);
+
+export const signaler = (signal: Signal) => {
+  if (enPause) return;
+  if (ETATS.includes(signal)) {
+    troupe.forEach((personnage) => personnage.reagir(signal));
+    return;
+  }
+  let meilleur: Personnage | null = null;
+  let record = 0;
+  troupe.forEach((personnage) => {
+    const aire = surface(personnage.element);
+    if (aire > record) [meilleur, record] = [personnage, aire];
+  });
+  if (meilleur) (meilleur as Personnage).reagir(signal);
+  else if (estScene(signal)) coulisse?.(signal);
+};
 
 const veiller = () => {
   window.clearTimeout(sommeil);
@@ -104,7 +130,10 @@ const survol = (event: PointerEvent) => {
   const cible = bouton(event);
   if (cible && !cible.contains(event.relatedTarget as Node | null)) signaler('bouton');
 };
-const clic = (event: Event) => { if (bouton(event)) signaler('clic'); };
+const clic = (event: Event) => {
+  if (bouton(event)) signaler('clic');
+  else if ((event.target as Element | null)?.closest?.('button, a, select, [role="tab"]')) signaler('menu');
+};
 const motDePasse = (event: FocusEvent) => (event.target as HTMLInputElement | null)?.type === 'password';
 const entree = (event: FocusEvent) => { if (motDePasse(event)) signaler('cache'); };
 const sortie = (event: FocusEvent) => { if (motDePasse(event)) signaler('decache'); };

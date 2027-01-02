@@ -41,11 +41,11 @@ export const TrialSection = () => {
   const length = plea.trim().length;
 
   const vote = (side: Side) =>
-    action.mutate({ run: () => supabase.rpc('vote_trial', { _trial_id: trial!.id, _side: side }), success: 'Votre voix compte' });
+    action.mutate({ run: () => supabase.rpc('vote_trial', { _trial_id: trial!.id, _side: side }), success: 'Votre voix compte', reaction: 'vote' });
   const plead = (event: React.FormEvent) => {
     event.preventDefault();
     action.mutate(
-      { run: () => supabase.rpc('plead_trial', { _trial_id: trial!.id, _content: plea.trim() }), success: 'Argument versé aux débats' },
+      { run: () => supabase.rpc('plead_trial', { _trial_id: trial!.id, _content: plea.trim() }), success: 'Argument versé aux débats', reaction: 'commentaire' },
       { onSuccess: () => setPlea('') },
     );
   };

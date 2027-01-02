@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CARACTERES } from '@/lib/caracteres';
 import { usePause } from '@/lib/bonhommes';
-import { Bonhomme, TROUPE, type Nom } from './Bonhomme';
+import { Bonhomme } from './Bonhomme';
+import { TROUPE, type Nom } from './dessin';
 
 const NOMS = Object.keys(TROUPE) as Nom[];
 const VITESSE = 46; // pixels par seconde
-const LARGEUR = 46;
+const LARGEUR = 66;
 const MARGE = 70;
 
 /** Un membre de la troupe se promène en bas de page et s'arrête quand on s'approche. */
@@ -64,7 +65,7 @@ export const Promeneur = () => {
   }, [arreter, partir, pause]);
 
   return (
-    <div ref={piste} aria-hidden="true" className="relative h-20 bg-page [overflow-x:clip]">
+    <div ref={piste} aria-hidden="true" className="relative h-28 bg-page [overflow-x:clip]">
       <div
         ref={marcheur}
         className="absolute bottom-0 left-0"
@@ -72,7 +73,7 @@ export const Promeneur = () => {
       >
         <Bonhomme
           nom={nom}
-          className="block h-[4.4rem]"
+          className="block h-24"
           sens={trajet.sens}
           base={trajet.marche ? 'marche' : 'repos'}
           onApproche={(proche) => (proche ? arreter() : partir(1200))}

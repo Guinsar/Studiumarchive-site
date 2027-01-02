@@ -48,7 +48,7 @@ export const ThanksButton = ({ documentId, authorId, count, onChanged }: ThanksB
     onSuccess: (now) => {
       queryClient.setQueryData(queryKey, now);
       onChanged(Math.max(0, count + (now ? 1 : -1)));
-      if (now) toast({ title: 'Merci transmis', description: "L'auteur vient d'être prévenu." });
+      if (now) toast({ title: 'Merci transmis', reaction: 'coeur', description: "L'auteur vient d'être prévenu." });
     },
     onError: () => toast({ title: 'Erreur', description: "Votre merci n'a pas été enregistré.", variant: 'destructive' }),
   });

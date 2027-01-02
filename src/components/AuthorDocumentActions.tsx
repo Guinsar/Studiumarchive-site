@@ -123,7 +123,7 @@ export const AuthorDocumentActions = ({ document: doc, onChanged }: AuthorDocume
   const handleDelete = async () => {
     try {
       await deleteOwnDocument(doc);
-      toast({ title: 'Travail retiré' });
+      toast({ title: 'Travail retiré', reaction: 'suppression' });
       onChanged();
     } catch (error) {
       console.error('Error deleting document:', error);

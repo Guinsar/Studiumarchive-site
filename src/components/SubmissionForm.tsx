@@ -149,7 +149,7 @@ export const SubmissionForm = () => {
         : request
           ? "Après validation, il sera publié et la personne qui le cherchait sera prévenue."
           : "Il sera visible après validation. Suivez-le dans votre tableau de bord.";
-      toast({ title: successTitle });
+      toast({ title: successTitle, reaction: 'depot' });
       setDeposited({ title: formData.title, message });
 
       if (requestId) setSearchParams({ tab: 'submit' });

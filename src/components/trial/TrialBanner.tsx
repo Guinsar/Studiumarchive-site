@@ -36,7 +36,7 @@ export const TrialBanner = () => {
               <VoteButtons
                 trial={trial}
                 disabled={action.isPending}
-                onVote={(side) => action.mutate({ run: () => supabase.rpc('vote_trial', { _trial_id: trial.id, _side: side }) })}
+                onVote={(side) => action.mutate({ run: () => supabase.rpc('vote_trial', { _trial_id: trial.id, _side: side }), reaction: 'vote' })}
               />
               {trial.my_vote
                 ? (

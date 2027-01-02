@@ -80,6 +80,7 @@ export const useFavorites = () => {
         setFavorites(prev => prev.filter(id => id !== documentId));
         toast({
           title: "Retiré des favoris",
+        reaction: 'suppression',
           description: "Document retiré de vos favoris",
         });
       } else {
@@ -94,6 +95,7 @@ export const useFavorites = () => {
         setFavorites(prev => [...prev, documentId]);
         toast({
           title: "Ajouté aux favoris",
+        reaction: 'coeur',
           description: "Document ajouté à vos favoris",
         });
       }

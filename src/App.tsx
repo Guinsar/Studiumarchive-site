@@ -17,6 +17,7 @@ import About from "./pages/About";
 import DomainPage from "./pages/DomainPage";
 import Rules from "./pages/Rules";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Coulisse } from "@/components/bonhommes/Coulisse";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import NotFound from "./pages/NotFound";
 
@@ -54,6 +55,7 @@ const App = () => (
         </Routes>
         </FonduDePage>
         <SiteFooter />
+        <Coulisse />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

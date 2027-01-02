@@ -98,6 +98,7 @@ const Auth = () => {
     } else {
       toast({
         title: "Connexion réussie",
+        reaction: 'connexion',
         description: "Bienvenue !",
       });
     }

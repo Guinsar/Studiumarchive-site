@@ -59,7 +59,7 @@ export const RequestsSection = () => {
       setTitle('');
       setDetails('');
       refresh();
-      toast({ title: 'Demande publiée', description: "Vous serez prévenu dès qu'un travail y répond." });
+      toast({ title: 'Demande publiée', reaction: 'recherche', description: "Vous serez prévenu dès qu'un travail y répond." });
     },
     onError,
   });

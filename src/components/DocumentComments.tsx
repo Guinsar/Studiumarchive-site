@@ -95,6 +95,7 @@ export const DocumentComments = ({ documentId }: DocumentCommentsProps) => {
 
       toast({
         title: "Commentaire ajouté",
+        reaction: 'commentaire',
         description: "Votre commentaire a été publié avec succès.",
       });
 

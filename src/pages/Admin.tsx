@@ -176,7 +176,7 @@ const Admin = () => {
       return;
     }
     setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
-    toast({ title: 'Document et fichier supprimés' });
+    toast({ title: 'Document et fichier supprimés', reaction: 'suppression' });
   };
 
   const deleteComment = async (id: string) => {
@@ -186,7 +186,7 @@ const Admin = () => {
       return;
     }
     setComments((prev) => prev.filter((c) => c.id !== id));
-    toast({ title: 'Commentaire supprimé' });
+    toast({ title: 'Commentaire supprimé', reaction: 'suppression' });
   };
 
   if (roleLoading || loading) {

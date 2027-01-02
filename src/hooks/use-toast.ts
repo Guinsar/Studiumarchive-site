@@ -1,3 +1,4 @@
+import type { Scene } from "@/lib/caracteres"
 import { signaler } from "@/lib/bonhommes"
 import * as React from "react"
 
@@ -138,9 +139,12 @@ function dispatch(action: Action) {
   })
 }
 
-type Toast = Omit<ToasterToast, "id">
+type Toast = Omit<ToasterToast, "id"> & {
+  /** La scène que jouent les personnages, si « bravo » ou « oups » ne suffit pas. */
+  reaction?: Scene
+}
 
-function toast({ ...props }: Toast) {
+function toast({ reaction, ...props }: Toast) {
   const id = genId()
 
   const update = (props: ToasterToast) =>
@@ -151,7 +155,9 @@ function toast({ ...props }: Toast) {
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
 
   // Les petits personnages fêtent les réussites et compatissent aux erreurs.
-  signaler(props.variant === "destructive" ? "oups" : "bravo")
+  // À la connexion, la page change : on laisse aux personnages suivants le temps d'arriver.
+  if (reaction === "connexion") window.setTimeout(() => signaler(reaction), 900)
+  else signaler(reaction ?? (props.variant === "destructive" ? "oups" : "bravo"))
 
   dispatch({
     type: "ADD_TOAST",

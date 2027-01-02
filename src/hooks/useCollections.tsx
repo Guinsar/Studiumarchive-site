@@ -73,7 +73,7 @@ export const useCollections = () => {
       const { error } = await supabase.from('collections').delete().eq('id', id);
       if (error) throw error;
       setCollections((prev) => prev.filter((c) => c.id !== id));
-      toast({ title: 'Collection supprimée' });
+      toast({ title: 'Collection supprimée', reaction: 'suppression' });
     } catch (error) {
       console.error('Error deleting collection:', error);
       toast({ title: 'Erreur', description: 'Suppression impossible.', variant: 'destructive' });
@@ -97,7 +97,7 @@ export const useCollections = () => {
         }
         throw error;
       }
-      toast({ title: 'Ajouté à la collection' });
+      toast({ title: 'Ajouté à la collection', reaction: 'coeur' });
       return true;
     } catch (error) {
       console.error('Error adding to collection:', error);
@@ -116,7 +116,7 @@ export const useCollections = () => {
         .eq('collection_id', collectionId)
         .eq('document_id', documentId);
       if (error) throw error;
-      toast({ title: 'Retiré de la collection' });
+      toast({ title: 'Retiré de la collection', reaction: 'suppression' });
     } catch (error) {
       console.error('Error removing from collection:', error);
       toast({ title: 'Erreur', description: 'Impossible de retirer le document.', variant: 'destructive' });

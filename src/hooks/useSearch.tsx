@@ -102,6 +102,7 @@ export const useSearch = () => {
 
       toast({
         title: "Recherche effectuée",
+        reaction: 'recherche',
         description: `${data?.length || 0} document(s) trouvé(s)`,
       });
     } catch (error) {

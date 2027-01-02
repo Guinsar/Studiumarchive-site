@@ -1,3 +1,4 @@
+import { signaler } from '@/lib/bonhommes';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -68,7 +69,8 @@ export const downloadDocument = async (doc: { id: string; title: string; file_ur
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-  if (stamped) toast({ title: 'Copie téléchargée', description: 'Votre nom et la date figurent au bas des pages.' });
+  if (!stamped) signaler('telechargement');
+  else toast({ title: 'Copie téléchargée', reaction: 'telechargement', description: 'Votre nom et la date figurent au bas des pages.' });
 
   const { error } = await supabase.rpc('increment_document_downloads', { _document_id: doc.id });
   if (error) console.error('Error incrementing document downloads:', error);
